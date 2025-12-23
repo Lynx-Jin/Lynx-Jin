@@ -1,4 +1,5 @@
-## Hi~👋 I'm Lynx-Jin,a postgraduate student majoring in information security at BUPT.
+## Hi~👋 I'm Lynx-Jin.
+A postgraduate student majoring in information security at BUPT.
 I'm desired for the research area in Federated Learning.
 
 <!--
