@@ -1,7 +1,6 @@
 ## Hi~👋 I'm Lynx-Jin.
 A postgraduate student majoring in information security at BUPT.
-I'm desired for the research area in Federated Learning.
-
+I'm desired for the research area in FL/EC/BA/PA
 <!--
 **Lynx-Jin/Lynx-Jin** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
 
