@@ -570,15 +570,31 @@ def main():
     user, stats, days = live()
     files = {"profile": profile(user,stats), "activity": heatmap(days)}
 
-    def image(name,alt):
-        digest = sha256(files[name]).hexdigest()[:16]
-        src = f"https://raw.githubusercontent.com/{login}/{login}/refs/heads/main/assets/{name}.svg?v={digest}"
+    # Raw GitHub can cache the branch path independently of its query string.
+    # Keep a previous snapshot while cached profile HTML still points to it.
+    assets = Path("assets")
+    assets.mkdir(exist_ok=True)
+    def image(name, alt):
+        data = files[name]
+        digest = sha256(data).hexdigest()[:16]
+        stable = assets / f"{name}.svg"
+        snapshot = assets / f"{name}-{digest}.svg"
+        if stable.exists() and stable.read_bytes() != data:
+            old = stable.read_bytes()
+            previous = assets / f"{name}-{sha256(old).hexdigest()[:16]}.svg"
+            previous.write_bytes(old)
+            for path in assets.glob(f"{name}-*.svg"):
+                if path not in (previous, snapshot) and not path.is_symlink():
+                    # Only retire unmodified, generator-owned snapshots.
+                    actual = sha256(path.read_bytes()).hexdigest()[:16]
+                    if path.name == f"{name}-{actual}.svg":
+                        path.unlink()
+        stable.write_bytes(data)
+        snapshot.write_bytes(data)
+        src = f"https://raw.githubusercontent.com/{login}/{login}/refs/heads/main/{snapshot.as_posix()}?v={digest}"
         return f'<img width="100%" alt="{alt}" src="{src}">'
 
     readme = image("profile","点阵猫在北京邮电大学校门前扑蝶") + "\n\n" + image("activity","GitHub contributions") + "\n"
-    Path("assets").mkdir(exist_ok=True)
-    for key, data in files.items():
-        Path(f"assets/{key}.svg").write_bytes(data)
     Path("README.md").write_bytes(readme.encode())
     build_page(files["profile"].decode(), days)
 
