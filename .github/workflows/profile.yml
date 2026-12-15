@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [play.html, generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
+    paths: [assets/bupt-gate.jpg, play.html, generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
 permissions:
   contents: write
 concurrency:

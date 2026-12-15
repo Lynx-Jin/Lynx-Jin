@@ -1,4 +1,5 @@
 import calendar
+from base64 import b64encode
 import math
 import random
 from collections import defaultdict
@@ -125,16 +126,47 @@ def motion():
     .magic{opacity:0;transform-origin:144px 218px}
     .whiskers{transform-origin:263px 225px}
     .aura,.dream,.heart,.meteor{opacity:0}
-    .moth{transform:translate(331px,153px)}
-    .paw{transform-origin:161px 343px;transform:rotate(73deg);opacity:0}
+    .moth{transform:translate(341px,182px)}
+    .paw{transform-origin:147px 317px;transform:rotate(76deg);opacity:0}
+    .wrist{transform-origin:150px 312px}
+    .torso,.breath{transform-origin:112px 335px}
+    @keyframes breathe{
+      0%,100%{transform:scale(.995,.987)}
+      45%{transform:scale(1.025,1.04)}
+    }
+    @keyframes sway{
+      0%,100%{transform:rotate(0deg) scale(1)}
+      9%{transform:rotate(3deg) scale(1.015,1.045)}
+      14%{transform:rotate(-3deg) scale(1.03,.95)}
+      18%{transform:rotate(5deg) scale(1,1.065)}
+      21%{transform:rotate(-2deg) scale(1.04,.965)}
+      24%{transform:rotate(5deg) scale(1.01,1.025)}
+      28%{transform:rotate(-2deg) scale(1.01,1)}
+      35%{transform:rotate(-3deg) scale(1.08,.89)}
+      38%{transform:rotate(2deg) scale(.97,1.085)}
+      43%{transform:rotate(-3deg) scale(1.04,.945)}
+      55%{transform:rotate(4deg) scale(1,.99)}
+      62%{transform:rotate(1deg) scale(1,1.04)}
+      66%{transform:rotate(2deg) scale(1.08,.895)}
+      69%{transform:rotate(-2deg) scale(.98,1.055)}
+      74%{transform:rotate(0deg) scale(1)}
+      85%,95%{transform:rotate(4deg) scale(1.04,.95)}
+      98%{transform:rotate(-1deg) scale(1,1.03)}
+    }
+    @keyframes flick{
+      0%,15%,30%,100%{transform:rotate(0deg)}
+      18%{transform:rotate(-3deg)}
+      21%{transform:rotate(4deg)}
+      24%{transform:rotate(-1deg)}
+    }
     .wing{transform-origin:0 0}
     @keyframes lift {
       0%,35%,65%,100%{transform:translate(0,0) scale(1)}
       35%{animation-timing-function:cubic-bezier(.17,.71,.34,1)}
       40%{transform:translate(-20px,-63px) scale(.72)}
-      44%{transform:translate(-96px,-49px) scale(.7)}
-      53%{transform:translate(126px,-55px) scale(.74)}
-      56%{transform:translate(143px,-32px) scale(.74)}
+      44%{transform:translate(-50px,-53px) scale(.7)}
+      53%{transform:translate(137px,-28px) scale(.74)}
+      56%{transform:translate(167px,35px) scale(.74)}
       61%{transform:translate(12px,-65px) scale(.73);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
     }
     @keyframes roll {
@@ -167,16 +199,16 @@ def motion():
       79%{opacity:0;transform:translate(278px,44px) scale(1.25)}
     }
     @keyframes chase{
-      0%,100%{transform:translate(331px,153px) rotate(10deg)}
-      6%{transform:translate(296px,126px) rotate(-14deg)}
-      9%{transform:translate(337px,94px) rotate(23deg)}
+      0%,100%{transform:translate(341px,182px) rotate(10deg)}
+      6%{transform:translate(290px,161px) rotate(-14deg)}
+      9%{transform:translate(291px,91px) rotate(23deg)}
       14%{transform:translate(287px,194px) rotate(-17deg)}
       18%{transform:translate(304px,171px) rotate(4deg)}
-      21%{transform:translate(371px,129px) rotate(39deg)}
-      24%{transform:translate(318px,216px) rotate(-25deg)}
-      27%{transform:translate(375px,110px) rotate(28deg)}
-      34%{transform:translate(482px,52px) rotate(45deg)}
-      75%{transform:translate(485px,215px) rotate(-35deg)}
+      21%{transform:translate(383px,171px) rotate(39deg)}
+      24%{transform:translate(320px,224px) rotate(-25deg)}
+      27%{transform:translate(433px,130px) rotate(28deg)}
+      34%{transform:translate(563px,52px) rotate(45deg)}
+      75%{transform:translate(558px,215px) rotate(-35deg)}
       86%{transform:translate(364px,209px) rotate(17deg)}
       92%{transform:translate(303px,236px) rotate(-15deg)}
       96%{transform:translate(279px,232px) rotate(0deg)}
@@ -186,16 +218,16 @@ def motion():
       0%,13%,30%,100%{transform:rotate(73deg);opacity:0}
       15%,27%{opacity:1}
       16%{transform:rotate(49deg)}
-      18%{transform:rotate(-8deg)}
+      18%{transform:rotate(2deg)}
       21%{transform:rotate(32deg)}
-      24%{transform:rotate(5deg)}
+      24%{transform:rotate(8deg)}
       26%{transform:rotate(28deg)}
     }
     @keyframes nap{
       0%,82%,97%,100%{opacity:0;transform:translate(268px,162px) scale(.4)}
-      86%{opacity:1;transform:translate(292px,140px) scale(.72)}
-      93%{opacity:1;transform:translate(312px,110px) scale(1)}
-      96%{opacity:0;transform:translate(322px,89px) scale(1.12)}
+      86%{opacity:1;transform:translate(256px,122px) scale(.72)}
+      93%{opacity:1;transform:translate(271px,82px) scale(1)}
+      96%{opacity:0;transform:translate(281px,64px) scale(1.12)}
     }
     @keyframes twinkle{0%,100%{opacity:.28}50%{opacity:1}}
     @keyframes shooting{
@@ -214,10 +246,11 @@ def motion():
         yield '}'
     yield '@media(prefers-reduced-motion:no-preference){'
     for part,key in [('lift','lift'),('roll','roll'),('magic','portal'),('aura','brighten'),
-                     ('eye','blink'),('paw','bat'),('moth','chase'),('heart','heart'),
+                     ('eye','blink'),('torso','sway'),('wrist','flick'),('paw','bat'),('moth','chase'),('heart','heart'),
                      ('dream','nap'),('meteor','shooting'),('joint','var(--look)')]:
         yield f'.{part}{{animation:{key} 18s ease-in-out infinite}}'
     yield """
+      .breath{animation:breathe 3.6s ease-in-out infinite}
       .dust{animation:drift 1.5s ease-out infinite}
       .orbit{animation:stream 1.4s linear infinite}
       .lock{animation:breeze 2.35s ease-in-out infinite}
@@ -228,43 +261,28 @@ def motion():
     </style>"""
 
 
-def night(stats):
-    # Public activity seeds the sky. Bound the output size for large accounts.
+def campus(stats):
+    # Embed the backdrop so the README image makes no cross-origin requests.
+    raw = Path(cfg["campus"]).read_bytes()
+    data = b64encode(raw).decode("ascii")
+    yield f'<image x="-80" y="12" width="538" height="314" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{data}"/>'
+    yield """<defs>
+    <linearGradient id="shade"><stop stop-color="#09172d" stop-opacity=".52"/>
+    <stop offset=".58" stop-color="#121b34" stop-opacity=".18"/>
+    <stop offset="1" stop-color="#182147" stop-opacity=".05"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffe6aa" stop-opacity=".75"/><stop offset="1" stop-color="#fbbfff" stop-opacity="0"/></radialGradient>
+    <path id="spark" d="M0 -5L1 -1 5 0 1 1 0 5 -1 1 -5 0 -1 -1Z"/>
+    </defs>
+    <path fill="url(#shade)" d="M-80 12H458V326H-80Z"/>"""
     repos,stars,commits = stats
     rng = random.Random(login)
-    yield """<defs>
-    <radialGradient id="skywash" cx="38%" cy="59%" r="70%">
-      <stop stop-color="#255863"/><stop offset=".52" stop-color="#192f49"/><stop offset="1" stop-color="#0c1021"/>
-    </radialGradient>
-    <radialGradient id="glow"><stop stop-color="#e5daff" stop-opacity=".45"/><stop offset="1" stop-color="#a88aff" stop-opacity="0"/></radialGradient>
-    <pattern id="screen" width="3" height="3" patternUnits="userSpaceOnUse" x="1" y="1">
-      <circle cx="1.5" cy="1.5" r=".68" fill="#93d3e0" opacity=".25"/>
-    </pattern>
-    <path id="spark" d="M0 -6L1 -1 6 0 1 1 0 6 -1 1 -6 0 -1 -1Z"/>
-    </defs>
-    <path fill="url(#skywash)" d="M-80 12H458V326H-80Z"/>
-    <path fill="url(#screen)" d="M-80 12H458V326H-80Z"/>
-    <circle cx="-15" cy="72" r="63" fill="url(#glow)"/>
-    <path d="M-9 49A23 23 0 1 0 7 81A21 21 0 0 1 -9 49" fill="#fee5b9"/>"""
-    for _ in range(85+min(commits,180)):
-        x,y = rng.randrange(-78,456),rng.randrange(13,325)
-        yield f'<circle cx="{x}" cy="{y}" r="{rng.uniform(.28,.94):.2f}" fill="#d4e5ff" opacity="{rng.uniform(.28,.85):.2f}"/>'
-    for i in range(7+min(stars,18)):
-        x,y = rng.randrange(-60,440),rng.randrange(32,296)
-        yield (f'<use href="#spark" class="star" x="{x}" y="{y}" fill="{[mint,violet,"#ffdc9d"][i%3]}" '
-               f'style="animation-delay:-{rng.random()*3:.2f}s"/>')
-    points = [(323,64),(348,48),(365,63),(391,54),(412,76),(430,75),(436,94)]
-    points = points[:min(len(points),max(3,repos))]
-    yield '<polyline fill="none" stroke="#a3abd6" stroke-opacity=".6" stroke-width=".8" points="' + ' '.join(f'{x},{y}' for x,y in points)+'"/>'
-    for x,y in points:
-        yield f'<circle cx="{x}" cy="{y}" r="1.9" fill="#efe7ff"/>'
-    yield """<g class="meteor"><path d="M336 49l96 -40 -93 44Z" fill="#a3ecff" opacity=".7"/><use href="#spark" x="336" y="51" fill="white"/></g>"""
-    for i,color in enumerate(["#172c49","#102137","#0c172c"]):
-        path = "M-80 326"
-        for x in range(-80,464,6):
-            y = 260+20*i+13*math.sin(x/39+i*2)+rng.uniform(-3,3)
-            path += f"L{x} {y:.1f}"
-        yield f'<path d="{path}V326Z" fill="{color}" opacity=".9"/>'
+    for i in range(min(56, commits+repos)):
+        x,y = rng.randrange(128,396),rng.randrange(16,65)
+        yield f'<circle cx="{x}" cy="{y}" r="{rng.uniform(.25,.72):.2f}" fill="#dce9ff" opacity=".67"/>'
+    for i in range(min(16,5+stars)):
+        x,y = rng.randrange(-65,441),rng.randrange(205,306)
+        yield f'<use href="#spark" x="{x}" y="{y}" fill="#ffda95" class="star" style="animation-delay:-{rng.random()*3:.2f}s"/>'
+    yield '<g class="meteor"><path d="M330 22l69 -22 -68 24Z" fill="#a3ecff" opacity=".55"/><use href="#spark" x="330" y="22" fill="white"/></g>'
 
 
 def butterfly():
@@ -282,16 +300,72 @@ def butterfly():
 
 
 def forepaw():
-    # Pivot below the bottom of the frame. The second swing follows the moth down.
-    yield """<g class="paw">
-      <path fill="#142638" stroke="#619d9d" stroke-width="1.4"
-        d="M148 397Q173 278 254 213Q261 184 278 192Q290 181 299 196Q313 193 311 212Q309 235 281 248Q227 319 216 388Z"/>
-      <path d="M150 392Q171 285 260 215Q269 187 280 195Q301 181 308 209Q309 235 277 245Q211 326 210 368Z" fill="url(#screen)"/>
-      <path d="M265 215Q280 218 284 232M284 198L288 208M300 200L301 209M236 240l26 12M222 253l24 10M204 269l23 11" stroke="#578091" stroke-width="4" fill="none" stroke-dasharray="1 3"/>
-      <g fill="#da94ab"><ellipse cx="271" cy="204" rx="5" ry="7"/><ellipse cx="289" cy="198" rx="5" ry="7"/>
-      <ellipse cx="302" cy="212" rx="5" ry="7"/><path d="M271 224Q274 211 283 219Q298 221 287 232Q279 239 271 224"/></g>
-    </g>"""
+    # The foreleg is sampled on the portrait's 3-unit lattice. Coordinates u,v
+    # run along/across the forearm and curve gently into the wrist.
+    bands = defaultdict(list)
+    rng = random.Random(42)
+    toes = [(13,-25,10,8), (27,-10,12,9), (27,9,12,9), (14,25,10,8)]
+    for x in range(70,340,3):
+        for y in range(163,406,3):
+            u = .8*(x-277)-.6*(y-218)
+            v = .6*(x-277)+.8*(y-218)
+            z = max(0,min(1,-u/185))
+            centre = 10*math.sin(z*math.pi)-6*z
+            radius = 23+15*z**1.5
+            limb = math.hypot(min(0,u+155)/43,(v-centre)/radius) if u<0 else 2
+            palm = math.hypot(u/33,v/34)
+            beans = min(math.hypot((u-a)/rx,(v-b)/ry) for a,b,rx,ry in toes)
+            dist = min(limb,palm,beans)
+            if dist>1+rng.uniform(-.035,.035):
+                continue
+            fur = .035*math.sin(.54*u+.83*v)+rng.uniform(-.06,.06)
+            tone = .34-.12*(v-centre)/radius+fur
+            tone += .09*math.sin(.13*u+.27*v)*z
+            tone += .29*max(0,(dist-.77)/.23)*(1-z*.86)
+            if u < -25:
+                tone -= .095*max(0,math.cos((u+.34*v)*.24))
+            pad = min(math.hypot((u+7)/12,v/13),
+                      math.hypot((u+12)/8,(abs(v)-10)/7))
+            if min(beans/.64,pad)<1:
+                tone = .62+.33*(1-min(beans/.64,pad))+fur
+            elif min(beans/.72,pad/1.19)<1:
+                tone = .09
+            bands[max(0,min(31,round(tone*31)))].append(f"M{x} {y}h.01")
+    yield '<g class="paw"><g class="wrist"><defs>'
+    for i,dots in sorted(bands.items()):
+        yield f'<path id="coat26_{i}" d="{"".join(dots)}"/>'
+    yield '</defs>'
+    yield from coat_layers({26:bands},[26])
+    yield '</g></g>'
 
+
+def shoulders(layers, im):
+    # Extend the rounded back, chest and ruff underneath the face.
+    # The upper ribs follow the shoulder, the lower chest takes less of its turn.
+    rng = random.Random(118)
+    for y in range(54,115):
+        v = min(1,(y-54)/46)
+        arc = math.sqrt(max(0,1-(1-v)**2))
+        left = 25-67*arc+4*v*v+1.25*math.sin(.53*y)
+        right = 25+40*arc+3*math.sin(v*math.pi)-3*math.exp(-((y-77)/6)**2)+.7*math.sin(.74*y)
+        for x in range(round(left),round(right)+1):
+            edge = min(x-left,right-x)
+            flank = (x-left)/max(1,right-left)
+            grain = rng.uniform(-.06,.06)+.038*math.cos(.78*x+.31*y)
+            # Sample local coat texture from the photo, feather into the extension.
+            px = min(54,abs(x))
+            py = min(98,max(68, y+round(3*math.sin(.23*x))))
+            raw = max(0,min(1,(im.getpixel((px,py))-26)/125))
+            tone = .16+.41*raw+grain
+            tone += .12*math.exp(-((flank-.82)/.13)**2)
+            tone += .10*math.sin(.44*y-.15*x-.005*x*x)*math.exp(-((flank-.77)/.31)**2)
+            tone += .32*math.exp(-max(0,edge)/2.3)
+            tone -= .10*math.exp(-((y-73-.24*x)/4)**2)
+            tone += .08*math.sin(.32*x-.52*y)*max(0,1-v)
+            weight = (109-y+.13*(x-30))/44
+            k = min(24,max(0,round(24*weight)))
+            layer = layers[k]
+            layer[min(31,max(0,round(tone*31)))].append(f"M{28+x*3} {28+y*3}h.01")
 
 
 def joint(k):
@@ -320,8 +394,7 @@ def portrait(user,stats):
                (60,79),(58,86),(61,96),(65,100),(0,100)]
     if eyes:
         ImageDraw.Draw(silhouette).polygon(outline, fill=1)
-    # The head includes both cheeks and ears. Reconstruct the hidden shoulder
-    # underneath it so it can lift off without leaving a head-shaped hole.
+    # Keep the photographed cheeks and ears on the independent head layer.
     head = Image.new("1", im.size)
     if eyes:
         ImageDraw.Draw(head).polygon([
@@ -339,25 +412,9 @@ def portrait(user,stats):
             weight *= min(1, max(.12, (152-soft.getpixel(point))/52))
             value = weight*t + (1-weight)*haze
             dot = f"M{28+x*3} {28+y*3}h.01"
-            if eyes and (not silhouette.getpixel(point) or (x==0 and y<67)):
+            if eyes and not (head.getpixel(point) and silhouette.getpixel(point)):
                 continue
-            # Diagonal sections of the ruff flex toward the planted chest.
-            # The face, chin, eye highlights and whisker roots travel as one.
-            k = min(24,max(0,round((99-y+.34*(x-56))*.96))) if eyes else 0
-            layer = k
-            if eyes and not head.getpixel(point):
-                shoulder = 56+.013*(x-23)**2
-                if x<27 and (y < shoulder or y<67-.98*x):
-                    continue
-                if x<27 and y < shoulder+2:
-                    value = .44+.075*math.sin(x*1.5)
-            if head.getpixel(point):
-                layer = 25
-                top = 56 + .010*(x-23)**2
-                if y >= top and x <= 60:
-                    coat = .22+.08*math.sin(x*.7+y*.35)+.035*math.sin(x*1.55-y)
-                    coat += .24*math.exp(-(y-top)/2.3)
-                    layers[k][round(31*coat)].append(dot)
+            layer = 25 if eyes else 0
             for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
                 u,v = (x-cx)/rx,(y-cy-slope*(x-cx))/ry
                 if u*u+v*v>1.22:
@@ -373,23 +430,13 @@ def portrait(user,stats):
                 break
             layers[layer][min(31,round(31*value))].append(dot)
     if eyes:
-        # Continue the cropped coat beyond the original photograph.
-        for x in range(-38,0):
-            edge = 67 - .89*x + .008*x*x
-            for y in range(math.ceil(edge),100):
-                tone = .24+.08*math.sin(.34*y+.52*x)+.045*math.cos(.92*y-.32*x)
-                tone += .33*math.exp(-(y-edge)/3)
-                # Mirror and fade the photographed fur at the left seam.
-                seam = min(1,-x/15)
-                t = max(0,min(1,(sharp.getpixel((-x-1,y))-22)/131))
-                tone = tone*seam+t*(1-seam)
-                k = min(24,max(0,round((99-y+.34*(x-56))*.96)))
-                layers[k][round(31*tone)].append(f"M{28+x*3} {28+y*3}h.01")
+        shoulders(layers, sharp)
     yield from motion()
     yield '<g id="portrait">'
     yield '<clipPath id="frame"><rect x="-80" y="12" width="538" height="314" rx="12"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    yield from night(stats)
+    yield from campus(stats)
+    yield '<g transform="translate(-61 0)"><g class="breath"><g class="torso">'
     # Use the very same moving paths to back the dots. A fixed cutout would
     # leave a dark sliver along the shoulder when the cat looks up.
     yield '<defs>'
@@ -425,7 +472,10 @@ def portrait(user,stats):
     if eyes:
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
         yield from forepaw()
+    yield '</g></g>'
+    if eyes:
         yield from butterfly()
+    yield '</g>'
     yield '</g></g>'
 
 
@@ -460,7 +510,7 @@ def stardust():
 
 def profile(user,stats):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="1076" height="628" '
-            'viewBox="-80 12 538 314"><title>Cat under the stars</title>\n'
+            'viewBox="-80 12 538 314"><title>Cat at the BUPT gate</title>\n'
             + "\n".join(part.rstrip() for part in portrait(user,stats))+'\n</svg>\n').encode()
 
 
@@ -525,7 +575,7 @@ def main():
         src = f"https://raw.githubusercontent.com/{login}/{login}/main/assets/{name}.svg?v={digest}"
         return f'<img width="100%" alt="{alt}" src="{src}">'
 
-    readme = image("profile","A cat chasing a butterfly under the stars") + "\n\n" + image("activity","GitHub contributions") + "\n"
+    readme = image("profile","点阵猫在北京邮电大学校门前扑蝶") + "\n\n" + image("activity","GitHub contributions") + "\n"
     Path("assets").mkdir(exist_ok=True)
     for key, data in files.items():
         Path(f"assets/{key}.svg").write_bytes(data)
