@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="263" viewBox="0 0 496 314" font-family="Consolas, DejaVu Sans Mono, monospace"><title>Lynx-Jin</title><rect x="0" y="0" width="496" height="314" rx="15" fill="#101521"/>
+<style>.small{display:none}@media(max-width:265px){.small{display:inline}.full{display:none}}</style>
+<g class="full" transform="translate(0 16)">
+<text x="31" y="48" font-size="15" fill="#60ebce" font-weight="700" text-anchor="start">HELLO, I&#x27;M</text>
+<text x="29" y="107" font-size="47" fill="#e3ebf9" font-weight="700" text-anchor="start">Lynx-Jin</text>
+<text x="31" y="148" font-size="17" fill="#94a5c0" font-weight="400" text-anchor="start">u can call me catcatcat</text>
+<rect x="31" y="177" width="434" height="1" rx="0" fill="#2a364d"/>
+<text x="31" y="222" font-size="25" fill="#60ebce" font-weight="700" text-anchor="start">5</text>
+<text x="31" y="248" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Repositories</text>
+<text x="193" y="222" font-size="25" fill="#60ebce" font-weight="700" text-anchor="start">5</text>
+<text x="193" y="248" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Stars</text>
+<text x="321" y="222" font-size="25" fill="#60ebce" font-weight="700" text-anchor="start">30</text>
+<text x="321" y="248" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Public commits</text>
+<path d="M407 54l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z M446 36l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#c3aeff"/>
+</g>
+<g class="small">
+<text x="31" y="76" font-size="58" fill="#e3ebf9" font-weight="700" text-anchor="start">Lynx-Jin</text>
+<text x="31" y="131" font-size="25" fill="#94a5c0" font-weight="400" text-anchor="start">u can call me catcatcat</text>
+<text x="31" y="220" font-size="44" fill="#60ebce" font-weight="700" text-anchor="start">5</text>
+<text x="31" y="267" font-size="27" fill="#94a5c0" font-weight="400" text-anchor="start">Repos</text>
+<text x="190" y="220" font-size="44" fill="#60ebce" font-weight="700" text-anchor="start">5</text>
+<text x="190" y="267" font-size="27" fill="#94a5c0" font-weight="400" text-anchor="start">Stars</text>
+<text x="340" y="220" font-size="44" fill="#60ebce" font-weight="700" text-anchor="start">30</text>
+<text x="340" y="267" font-size="27" fill="#94a5c0" font-weight="400" text-anchor="start">Commits</text>
+</g>
+</svg>

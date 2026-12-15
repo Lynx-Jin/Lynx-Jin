@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="28" viewBox="0 0 250 28" font-family="Consolas, DejaVu Sans Mono, monospace"><title>Purring</title><rect x="0" y="0" width="250" height="28" rx="15" fill="#101521"/>
+<style>@keyframes pulse{50%{transform:scaleY(.25)}}
+    @media(prefers-reduced-motion:no-preference){.bar{transform-origin:0 14px;animation:pulse .68s ease-in-out infinite}}</style>
+<g class="bar" style="animation-delay:-0.0s"><rect x="20" y="12.0" width="3" height="4" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.12s"><rect x="26" y="10.0" width="3" height="8" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.24s"><rect x="32" y="6.5" width="3" height="15" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.36s"><rect x="38" y="8.5" width="3" height="11" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.48s"><rect x="44" y="11.0" width="3" height="6" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.6s"><rect x="50" y="7.5" width="3" height="13" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.72s"><rect x="56" y="10.0" width="3" height="8" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.84s"><rect x="62" y="12.0" width="3" height="4" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.0s"><rect x="178" y="12.0" width="3" height="4" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.12s"><rect x="184" y="10.0" width="3" height="8" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.24s"><rect x="190" y="6.5" width="3" height="15" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.36s"><rect x="196" y="8.5" width="3" height="11" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.48s"><rect x="202" y="11.0" width="3" height="6" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.6s"><rect x="208" y="7.5" width="3" height="13" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.72s"><rect x="214" y="10.0" width="3" height="8" rx="1.5" fill="#60ebce"/></g>
+<g class="bar" style="animation-delay:-0.84s"><rect x="220" y="12.0" width="3" height="4" rx="1.5" fill="#60ebce"/></g>
+<text x="122" y="19" font-size="14" fill="#e3ebf9" font-weight="700" text-anchor="middle">purrrrr ♡</text>
+</svg>

@@ -107,87 +107,206 @@ def svg(w, h, title, content):
             + "\n".join(content) + "\n</svg>\n").encode()
 
 
+def motion():
+    # All skin weights share one pivot and the same timeline. The planted
+    # forefeet stay still while the withers carry the head through each arc.
+    poses = {
+        "look": [(0,0,0,0), (16,2,-4,-3), (28,6,-10,-10),
+                 (39,5,-8,-8), (58,2,4,5), (74,-3,-3,-4),
+                 (87,-2,-2,-2), (100,0,0,0)],
+        "rub": [(0,0,1,3), (23,-6,-6,-5), (46,-3,-8,-10),
+                (67,5,-3,-2), (85,4,2,4), (100,0,1,3)]
+    }
+    yield """<style>
+    @keyframes blink {
+      0%,34%,40%,72%,79%,100%{transform:scaleY(1)}
+      36%,37%,75%,76%{transform:scaleY(.02)}
+    }
+    @keyframes breeze{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(14deg)}}
+    @keyframes twitch{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-6deg)}}
+    @keyframes heart{0%{opacity:0;transform:translate(236px,112px) scale(.6)}
+      28%,58%{opacity:1}100%{opacity:0;transform:translate(266px,39px) scale(1.25)}}
+    .whiskers{transform-origin:263px 225px}
+    .heart{opacity:0}
+    .mist{display:none}
+    @media(max-width:184px){
+      svg.card .dots use{stroke-width:3.6}
+      svg.card .backdrop{display:none}
+      svg.card .mist{display:block}
+    }
+    .joint{transform-origin:149px 214px}
+    """
+    for k in range(1,25):
+        t = k / 24
+        w = t*t*(3-2*t)
+        for name, frames in poses.items():
+            yield f'@keyframes {name}{k}{{'
+            for pct,dx,dy,deg in frames:
+                yield (f'{pct}%{{transform:translate({dx*w:.2f}px,{dy*w:.2f}px) '
+                       f'rotate({deg*w:.2f}deg)}}')
+            yield '}'
+    yield """@media(prefers-reduced-motion:no-preference){
+      .lock{animation:breeze 2.35s ease-in-out infinite}
+      .whiskers{animation:twitch 2.1s ease-in-out infinite}
+      .eye{animation:blink 8s ease-in-out infinite}
+      .joint{animation:var(--look) 8s ease-in-out infinite}
+    }
+    """
+    # The same illustration is embedded inline on Pages and as an image in the README.
+    for selector, media in [("#cat.happy ", "all"), ("", "(min-width:239px)")]:
+        root = "svg.card " if not selector else selector
+        yield f"""@media {media}{{
+          {root}.eye{{animation:none;transform:scaleY(.02)}}
+          {root}.heart{{opacity:1;transform:translate(254px,75px)}}
+        }}
+        @media {media} and (prefers-reduced-motion:no-preference){{
+          {root}.joint{{animation:var(--rub) 2.85s ease-in-out infinite}}
+          {root}.heart{{animation:heart 2.85s ease-out infinite}}
+        }}"""
+    yield "</style>"
+
+
+def joint(k):
+    return f'<g class="joint" style="--look:look{k};--rub:rub{k}">'
+
+
+def stipple(bands):
+    for i, dots in sorted(bands.items()):
+        t = i/31
+        color = "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
+        yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.27+1.68*t:.2f}"/>'
+
+
 def portrait(user):
     p = cfg["portrait"]
     raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
     im = ImageOps.fit(Image.open(BytesIO(raw)).convert("L"), (100, 100))
-    # Keep the entire scene. Blend low-detail areas into a soft, cool halftone.
     soft = im.filter(ImageFilter.GaussianBlur(p["background_blur"]))
     sharp = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=135, threshold=2))
     detail = ImageChops.difference(im, soft).filter(ImageFilter.GaussianBlur(2))
-    # Eye coordinates are tied to the actual photo. Never draw eyes on a replacement avatar.
     eyes = p["eyes"] if sha256(raw).hexdigest() == p["eye_photo"] else []
     silhouette = Image.new("1", im.size)
+    outline = [(0,67),(7,57),(12,47),(17,42),(22,38),(26,32),(31,32),
+               (33,22),(39,24),(43,21),(54,21),(62,19),(75,20),(72,26),
+               (77,34),(81,45),(80,55),(82,62),(79,66),(74,71),(64,74),
+               (60,79),(58,86),(61,96),(65,100),(0,100)]
     if eyes:
-        ImageDraw.Draw(silhouette).polygon([
-            (18,50),(22,39),(26,33),(31,32),(33,22),(39,24),(43,21),
-            (54,21),(62,19),(75,20),(72,26),(77,34),(81,45),
-            (80,55),(82,62),(79,66),(74,71),(64,74),(57,80),
-            (45,80),(34,74),(26,68),(20,60)], fill=1)
-    perimeter = silhouette.convert("L").filter(ImageFilter.MaxFilter(11))
+        ImageDraw.Draw(silhouette).polygon(outline, fill=1)
+    perimeter = silhouette.convert("L").filter(ImageFilter.MaxFilter(13))
     layers = defaultdict(lambda: defaultdict(list))
     for y in range(100):
         for x in range(100):
-            point = x, y
+            point = x,y
             weight = min(1, detail.getpixel(point)/10)
             t = max(0, min(1, (sharp.getpixel(point)-22)/131))
-            haze = 0.25 + soft.getpixel(point)/720
+            haze = .25 + soft.getpixel(point)/720
             weight *= min(1, max(.12, (152-soft.getpixel(point))/52))
             value = weight*t + (1-weight)*haze
             dot = f"M{28+x*3} {28+y*3}h.01"
             if eyes:
-                # Extend the sky and shoulders under the head and erase its static outline.
-                moving = silhouette.getpixel(point)
+                # Paint the continuation of the diffuse background behind the moving coat.
                 sky = .35+.18*(1-x/100)+.025*math.sin(x/10+y/6)
-                neck = .23+.055*math.sin(x/2+y/3)+.03*math.cos(y*1.3+x)
-                blend = min(1,max(0,(y-38)/12))*min(1,max(0,(63-x)/6))
-                tone = blend*neck+(1-blend)*sky
-                if not moving:
-                    if perimeter.getpixel(point) and (x>59 or (y<34 and x>31)):
-                        value = tone
-                    layers["scene"][round(31*value)].append(dot)
+                if not perimeter.getpixel(point):
+                    sky = .4*value+.6*sky
+                layers["sky"][round(31*sky)].append(dot)
+                if not silhouette.getpixel(point):
                     continue
-                layers["scene"][round(31*tone)].append(dot)
-            layer = "fur"
-            for n, (cx, cy, rx, ry, slope) in enumerate(eyes):
-                u, v = (x-cx)/rx, (y-cy-slope*(x-cx))/ry
-                if u*u + v*v > 1.22:
+            # Diagonal sections of the ruff flex toward the planted chest.
+            # The face, chin, eye highlights and whisker roots travel as one.
+            k = min(24,max(0,round((99-y+.34*(x-56))*.96))) if eyes else 0
+            layer = k
+            for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
+                u,v = (x-cx)/rx,(y-cy-slope*(x-cx))/ry
+                if u*u+v*v>1.22:
                     continue
-                # Under each eye, sample nearby fur to form the two curved lids.
-                seam = .28 - .48*u*u
-                coat = soft.getpixel((x, round(cy-ry-2)))/220
-                lid = .03 if abs(v-seam)<.17 else coat + (.17 if .17<v-seam<.48 else 0)
-                layers["fur"][round(31*lid)].append(dot)
+                seam = .28-.48*u*u
+                coat = soft.getpixel((x,round(cy-ry-2)))/220
+                lid = .03 if abs(v-seam)<.17 else coat+(.21 if .17<v-seam<.48 else 0)
+                layers[24][round(31*lid)].append(dot)
                 layer = f"eye{n}"
-                value = .04 + (.26+.16*v)*max(0, (u*u+v*v-.36)*1.55) + .24*value
-                if n == 0 and (u+.23)**2+(v+.37)**2 < .044:
+                value = .04+(.26+.16*v)*max(0,(u*u+v*v-.36)*1.55)+.24*value
+                if n==0 and (u+.23)**2+(v+.37)**2<.044:
                     value = 1
                 break
             layers[layer][min(31,round(31*value))].append(dot)
+    yield from motion()
+    yield '<g id="portrait">'
     yield '<clipPath id="frame"><rect x="26" y="26" width="301" height="301" rx="22"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    for layer in ["scene","fur","eye0","eye1"]:
-        if layer not in layers:
-            continue
-        bands = layers[layer]
-        if layer == "fur":
-            yield '<g class="head">'
-            if eyes:
-                yield '<path fill="#0e1725" d="M82 178L94 145 109 128 121 124 126 93 147 99 158 90 211 86 253 88 245 107 259 128 271 163 268 193 275 214 265 229 250 242 220 251 199 269 163 269 130 251 104 230 87 208Z"/>'
-        if layer.startswith("eye"):
-            cx,cy,rx,ry,slope = eyes[int(layer[-1])]
-            angle = math.degrees(math.atan(slope))
-            pivot = f"{28+cx*3} {28+(cy+.18*ry)*3}"
-            yield f'<g transform="rotate({angle} {pivot})"><g class="eye" style="transform-origin:{28+cx*3}px {28+(cy+.18*ry)*3}px"><g transform="rotate({-angle} {pivot})">'
-        for i, dots in sorted(bands.items()):
-            t = i / 31
-            color = "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
-            yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.25+1.74*t:.2f}"/>'
-        if layer.startswith("eye"):
-            yield "</g></g></g>"
+    yield '<radialGradient id="mist" cx="32%" cy="25%" r="85%"><stop stop-color="#467a84"/><stop offset="1" stop-color="#182c40"/></radialGradient>'
+    yield '<rect class="mist" x="26" y="26" width="301" height="301" fill="url(#mist)"/>'
+    yield '<g class="backdrop">'
+    yield from stipple(layers["sky"])
+    yield '</g>'
+    # Use the very same moving paths to back the dots. A fixed cutout would
+    # leave a dark sliver along the shoulder when the cat looks up.
+    yield '<defs>'
+    for k in range(25):
+        for i,dots in sorted(layers[k].items()):
+            yield f'<path id="coat{k}_{i}" d="{"".join(dots)}"/>'
+    yield '</defs>'
+    for under in [True,False]:
+        yield '<g class="base">' if under else '<g class="dots">'
+        for k in range(25):
+            if k:
+                yield joint(k)
+            for i in sorted(layers[k]):
+                t = i/31
+                color = "#0c1524" if under else "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
+                width = 4.9 if under else 1.54+1.46*t
+                yield f'<use href="#coat{k}_{i}" stroke="{color}" stroke-width="{width:.2f}"/>'
+            if k:
+                yield '</g>'
+        yield '</g>'
+    yield joint(24)
+    for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
+        angle = math.degrees(math.atan(slope))
+        x,y = 28+cx*3,28+(cy+.18*ry)*3
+        yield f'<g transform="rotate({angle} {x} {y})"><g class="eye" style="transform-origin:{x}px {y}px"><g transform="rotate({-angle} {x} {y})">'
+        yield from stipple(layers[f"eye{n}"])
+        yield "</g></g></g>"
     if eyes:
         yield from wisps()
+    yield '</g>'
+    if eyes:
+        yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
     yield '</g></g>'
+
+
+def profile(user):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" class="card" width="236" height="236" '
+            f'viewBox="26 26 301 301"><title>{escape(login)}</title>\n'
+            + rect(26,26,301,301,bg,22)+"\n"+"\n".join(part.rstrip() for part in portrait(user))+'\n</svg>\n').encode()
+
+
+def info(user,stats):
+    out = [label(31,48,"HELLO, I'M",mint,15,True),
+           label(29,107,login,white,47,True),
+           label(31,148," ".join((user.get("bio") or "").split())[:37],muted,17),
+           rect(31,177,434,1,"#2a364d")]
+    for x,(n,title) in zip([31,193,321],stats):
+        out += [label(x,222,f"{n:,}",mint,25,True), label(x,248,title,muted,15)]
+    out.append('<path d="M407 54l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z M446 36l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#c3aeff"/>')
+    compact = [label(31,76,login,white,58,True),
+               label(31,131," ".join((user.get("bio") or "").split())[:27],muted,25)]
+    for x,(n,title) in zip([31,190,340],stats):
+        compact += [label(x,220,f"{n:,}",mint,44,True),
+                    label(x,267,{"Repositories":"Repos","Public commits":"Commits"}.get(title,title),muted,27)]
+    return svg(496,314,login,[
+        '<style>.small{display:none}@media(max-width:265px){.small{display:inline}.full{display:none}}</style>',
+        '<g class="full" transform="translate(0 16)">',*out,'</g>',
+        '<g class="small">',*compact,'</g>']).replace(
+        b'width="496" height="314"', b'width="416" height="263"', 1)
+
+
+def purr():
+    out = ["""<style>@keyframes pulse{50%{transform:scaleY(.25)}}
+    @media(prefers-reduced-motion:no-preference){.bar{transform-origin:0 14px;animation:pulse .68s ease-in-out infinite}}</style>"""]
+    for x in [20,178]:
+        for i,h in enumerate([4,8,15,11,6,13,8,4]):
+            out.append(f'<g class="bar" style="animation-delay:-{i*.12}s">{rect(x+6*i,14-h/2,3,h,mint,1.5)}</g>')
+    out.append(label(122,19,"purrrrr ♡",white,14,True,"middle"))
+    return svg(250,28,"Purring",out)
 
 
 def wisps():
@@ -213,79 +332,6 @@ def wisps():
         yield f'<path d="M{249+i*2} {224+i*3}q-37 {i*3-8} {-74+i*7} {i*11-3}"/>'
         yield f'<path d="M269 {223+i*2}q20 {i*3-6} 45 {i*9-5}"/>'
     yield "</g>"
-
-
-def profile(user, stats):
-    out = ["""<style>
-    @keyframes blink {
-      0%,25%,30%,78%,83%,100%{transform:scaleY(1)}
-      27%,27.8%,80%,80.8%{transform:scaleY(.015)}
-    }
-    @keyframes look {
-      0%,100%{transform:rotate(0deg)}
-      18%,28%{transform:translate(4px,-10px) rotate(-9deg)}
-      45%{transform:translate(1px,4px) rotate(4deg)}
-      64%,73%{transform:translate(-4px,-5px) rotate(-5deg)}
-      88%{transform:translate(2px,3px) rotate(3deg)}
-    }
-    @keyframes breeze {0%,100%{transform:rotate(-9deg)}50%{transform:rotate(19deg)}}
-    @keyframes twitch {0%,100%{transform:rotate(4deg)}50%{transform:rotate(-7deg)}}
-    .head{transform-origin:151px 228px}
-    .whiskers{transform-origin:263px 225px}
-    @keyframes glint {0%,100%{opacity:.25}50%{opacity:1}}
-    @media (prefers-reduced-motion:no-preference){
-      .head{animation:look 7.4s ease-in-out infinite}
-      .lock{animation:breeze 1.95s ease-in-out infinite}
-      .whiskers{animation:twitch 2.1s ease-in-out infinite}
-      .eye{animation:blink 7.4s ease-in-out infinite}
-      .spark{animation:glint 2.8s ease-in-out infinite}
-    }</style>""", '<g id="portrait">', *portrait(user), '</g>']
-    out += [label(373, 91, "HELLO, I'M", mint, 17, True),
-            label(369, 154, login, white, 53, True),
-            label(373, 195, " ".join((user.get("bio") or "").split())[:40], muted, 19),
-            rect(373, 228, 484, 1, "#2a364d")]
-    for x, (n, title) in zip([373, 561, 716], stats):
-        out += [label(x, 273, f"{n:,}", mint, 26, True), label(x, 301, title, muted, 15)]
-    out += [rect(679, 119, 178, 42, "#19383e", 21),
-            label(768, 146, "Play below ↓", mint, 16, True, "middle")]
-    for i, (x,y,r) in enumerate([(732,80,10),(796,61,6),(846,95,8),(699,97,5)]):
-        out.append(f'<path class="spark" style="animation-delay:-{i*.65}s" fill="{mint}" d="M{x} {y-r}l{r*.25} {r*.75} {r*.75} {r*.25} {-r*.75} {r*.25} {-r*.25} {r*.75} {-r*.25} {-r*.75} {-r*.75} {-r*.25} {r*.75} {-r*.25}Z"/>')
-    return svg(900, 353, login + " | GitHub", out)
-
-
-def reaction(card, mode):
-    scene = card.decode().split("<text ",1)[0].split("<style>",1)[1]
-    title, line, prop = {
-        "pet": ("Purrrrr...", "A little more behind the ears?",
-            '<path fill="#ff91ab" d="M0 6 C-20 -6 -12 -18 0 -8 C12 -18 20 -6 0 6Z"/>'),
-        "feed": ("Nom nom!", "You found my favourite snack.",
-            '<path fill="#7af4d6" d="M-23 0Q-8 -20 13 -5L24 -13V13L13 5Q-8 20 -23 0Z"/><circle cx="-12" cy="-2" r="2.6" fill="#102539"/>'),
-        "play": ("Gotcha!", "One more round?",
-            '<path d="M0 -180Q38 -76 0 0" fill="none" stroke="#9298cc" stroke-width="2"/><circle r="15" fill="#c4a0ff"/><path d="M-12 -7L8 11M-15 0L1 14M-4 -14L14 3" stroke="#875eb7" stroke-width="3"/>')
-    }[mode]
-    css = """<style>
-    @keyframes rub{0%,100%{transform:rotate(-2deg)}50%{transform:translate(6px,-6px) rotate(-13deg)}}
-    @keyframes bite{0%,100%{transform:rotate(-5deg)}48%,60%{transform:translate(8px,5px) rotate(10deg)}}
-    @keyframes chase{0%,100%{transform:translate(-4px,-6px) rotate(-14deg)}50%{transform:translate(9px,2px) rotate(7deg)}}
-    @keyframes love{0%{opacity:0;transform:translate(168px,92px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(199px,17px) scale(1.5)}}
-    @keyframes snack{0%{transform:translate(330px,189px)}45%{transform:translate(235px,210px)}60%,100%{transform:translate(220px,211px) scale(0)}}
-    @keyframes toy{0%,100%{transform:translate(253px,71px) rotate(12deg)}50%{transform:translate(288px,183px) rotate(-8deg)}}
-    .pet .eye{transform:scaleY(.02);animation:none}
-    @media(prefers-reduced-motion:no-preference){
-      .pet .head{animation:rub 2.1s ease-in-out infinite}
-      .feed .head{animation:bite 2.5s ease-in-out infinite}
-      .play .head{animation:chase 2.9s ease-in-out infinite}
-      .pet .prop{animation:love 2.1s ease-out infinite}
-      .feed .prop{animation:snack 2.5s ease-in-out infinite}
-      .play .prop{animation:toy 2.9s ease-in-out infinite}
-    }</style>"""
-    pos = {"pet":"178 42","feed":"258 193","play":"278 98"}[mode]
-    return svg(900,280,title,[
-        f'<g class="{mode}"><g transform="translate(12 -5) scale(.82)"><style>{scene}</g>',
-        css, f'<g class="prop" transform="translate({pos})">{prop}</g></g>',
-        label(357,96,"CATCATCAT  /  "+mode.upper(),mint,16,True),
-        label(355,149,title,white,38,True), label(357,192,line,muted,21)])
-
 
 
 def heatmap(days):
@@ -317,7 +363,7 @@ def heatmap(days):
 
 def main():
     user, stats, days = live()
-    files = {"profile": profile(user, stats), "activity": heatmap(days)}
+    files = {"profile": profile(user), "info": info(user,stats), "purr": purr(), "activity": heatmap(days)}
     buttons = []
     def src(name):
         digest = sha256(files[name]).hexdigest()[:16]
@@ -331,16 +377,16 @@ def main():
         buttons.append(f'<a href="{target}"><img width="31.5%" alt="{escape(title)}" src="{src(key)}"></a>')
     best = max(days, key=lambda d: days[d][1])
     active = sum(n>0 for _, n in days.values())
-    menu = []
-    for mode, action in [("pet", "🐾 摸摸头 · Pet"), ("feed", "🐟 喂小鱼 · Feed"), ("play", "🧶 逗猫棒 · Play")]:
-        files[mode] = reaction(files["profile"], mode)
-        menu.append(f'<details><summary><strong>{action}</strong></summary>\n\n'
-                    f'<a href="#cat-play"><img width="100%" alt="{action}" src="{src(mode)}"></a>\n\n</details>')
-    readme = (f'<a href="#cat-play"><img width="100%" alt="{login} · Play below" src="{src("profile")}"></a>\n\n'
-              + '<a name="cat-play"></a>\n\n' + "\n\n".join(menu) + "\n\n"
+    # Linking into a closed disclosure lets browsers open it on the image click.
+    # Keep the target above the portrait so fragment scrolling never hides the cat.
+    readme = (f'<div align="center"><table><tr>\n<td align="center" valign="middle">'
+              + '<div><details><summary>🐾 摸摸头</summary><a name="purr"></a>'
+              + f'<a href="#user-content-purr"><img width="100%" alt="Purrr" src="{src("purr")}"></a></details></div>\n'
+              + f'<a href="#user-content-purr"><img width="100%" alt="{login} · 摸摸头" src="{src("profile")}"></a></td>\n'
+              + f'<td align="center"><a href="{url}"><img width="100%" alt="{login} · GitHub" src="{src("info")}"></a></td>\n</tr></table></div>\n\n'
               + '<p align="center">' + ' &nbsp; '.join(buttons) + '</p>\n\n'
-              + f'<a href="#year"><img width="100%" alt="GitHub contributions" src="{src("activity")}"></a>\n\n'
-              + f'<a name="year"></a>\n\n<details><summary>Year in review</summary>\n\n{active} active days · Busiest day: {best} ({days[best][1]} contributions)\n\n</details>\n')
+              + f'<a href="#user-content-year"><img width="100%" alt="GitHub contributions" src="{src("activity")}"></a>\n\n'
+              + f'<details><summary>Year in review</summary><a name="year"></a>\n\n{active} active days · Busiest day: {best} ({days[best][1]} contributions)\n\n</details>\n')
     Path("assets").mkdir(exist_ok=True)
     for key, data in files.items():
         Path(f"assets/{key}.svg").write_bytes(data)
@@ -350,7 +396,7 @@ def main():
 
 def build_page(card, user, stats, days):
     # Inline the generated portrait so the page can animate individual eyelids.
-    portrait_svg = card[card.index("<style>"):card.index("<text ")]
+    portrait_svg = card[card.index("<style>"):card.index("</svg>")]
     values = {
         "login": escape(login), "bio": escape((user.get("bio") or "").strip()),
         "portrait": portrait_svg, "url": escape(url),
