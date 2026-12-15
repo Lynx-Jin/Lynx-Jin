@@ -980,16 +980,17 @@
 <circle cx="229" cy="64" r="0.32" fill="#dce9ff" opacity=".67"/>
 <circle cx="295" cy="58" r="0.28" fill="#dce9ff" opacity=".67"/>
 <circle cx="311" cy="24" r="0.46" fill="#dce9ff" opacity=".67"/>
-<use href="#spark" x="297" y="260" fill="#ffda95" class="star" style="animation-delay:-2.46s"/>
-<use href="#spark" x="367" y="254" fill="#ffda95" class="star" style="animation-delay:-0.65s"/>
-<use href="#spark" x="207" y="259" fill="#ffda95" class="star" style="animation-delay:-1.99s"/>
-<use href="#spark" x="363" y="298" fill="#ffda95" class="star" style="animation-delay:-2.10s"/>
-<use href="#spark" x="144" y="254" fill="#ffda95" class="star" style="animation-delay:-0.05s"/>
-<use href="#spark" x="291" y="269" fill="#ffda95" class="star" style="animation-delay:-0.81s"/>
-<use href="#spark" x="-26" y="247" fill="#ffda95" class="star" style="animation-delay:-1.01s"/>
-<use href="#spark" x="-43" y="285" fill="#ffda95" class="star" style="animation-delay:-2.97s"/>
+<circle cx="349" cy="16" r="0.65" fill="#dce9ff" opacity=".67"/>
+<use href="#spark" x="131" y="232" fill="#ffda95" class="star" style="animation-delay:-2.71s"/>
+<use href="#spark" x="154" y="290" fill="#ffda95" class="star" style="animation-delay:-0.03s"/>
+<use href="#spark" x="308" y="294" fill="#ffda95" class="star" style="animation-delay:-1.54s"/>
+<use href="#spark" x="133" y="207" fill="#ffda95" class="star" style="animation-delay:-1.90s"/>
+<use href="#spark" x="191" y="239" fill="#ffda95" class="star" style="animation-delay:-2.65s"/>
+<use href="#spark" x="106" y="248" fill="#ffda95" class="star" style="animation-delay:-0.78s"/>
+<use href="#spark" x="412" y="285" fill="#ffda95" class="star" style="animation-delay:-2.97s"/>
 <use href="#spark" x="375" y="211" fill="#ffda95" class="star" style="animation-delay:-1.70s"/>
 <use href="#spark" x="112" y="213" fill="#ffda95" class="star" style="animation-delay:-2.86s"/>
+<use href="#spark" x="53" y="246" fill="#ffda95" class="star" style="animation-delay:-0.61s"/>
 <g class="meteor"><path d="M330 22l69 -22 -68 24Z" fill="#a3ecff" opacity=".55"/><use href="#spark" x="330" y="22" fill="white"/></g>
 <g transform="translate(-61 0)"><g class="breath"><g class="torso">
 <defs>

@@ -572,7 +572,7 @@ def main():
 
     def image(name,alt):
         digest = sha256(files[name]).hexdigest()[:16]
-        src = f"https://raw.githubusercontent.com/{login}/{login}/main/assets/{name}.svg?v={digest}"
+        src = f"https://raw.githubusercontent.com/{login}/{login}/refs/heads/main/assets/{name}.svg?v={digest}"
         return f'<img width="100%" alt="{alt}" src="{src}">'
 
     readme = image("profile","点阵猫在北京邮电大学校门前扑蝶") + "\n\n" + image("activity","GitHub contributions") + "\n"
