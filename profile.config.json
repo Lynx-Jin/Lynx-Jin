@@ -21,23 +21,6 @@
       ]
     ]
   },
-  "links": [
-    [
-      "01",
-      "Repositories",
-      "{url}?tab=repositories"
-    ],
-    [
-      "02",
-      "Followers",
-      "{url}?tab=followers"
-    ],
-    [
-      "03",
-      "Stars",
-      "{url}?tab=stars"
-    ]
-  ],
   "background": "#101521",
   "accent": "#60ebce",
   "levels": [

@@ -84,9 +84,9 @@ def live():
     if len(graph.days) < 360 or not 0 <= (today - max(graph.days)).days <= 2:
         raise ValueError("Incomplete or stale GitHub calendar")
     days = {d: (level, graph.tips[key]) for d, (level, key) in graph.days.items()}
-    stats = [(user["public_repos"], "Repositories"),
-             (sum(r["stargazers_count"] for r in repos if not r["fork"]), "Stars"),
-             (search["total_count"], "Public commits")]
+    stats = (user["public_repos"],
+             sum(r["stargazers_count"] for r in repos if not r["fork"]),
+             search["total_count"])
     return user, stats, days
 
 
@@ -108,106 +108,194 @@ def svg(w, h, title, content):
 
 
 def motion():
-    # All skin weights share one pivot and the same timeline. The planted
-    # forefeet stay still while the withers carry the head through each arc.
-    poses = {
-        "look": [(0,0,0,0), (10,4,-5,-5), (15,4,-5,-5),
-                 (21,-2,11,5), (26,1,-5,-2), (34,0,8,1),
-                 (54,0,6,1), (67,0,8,1), (73,2,-3,-2),
-                 (79,0,11,5), (84,-1,-3,-2), (90,0,0,0), (100,0,0,0)],
-        "rub": [(0,0,1,3), (23,-6,-6,-5), (46,-3,-8,-10),
-                (67,5,-3,-2), (85,4,2,4), (100,0,1,3)]
-    }
+    # All body sections share the action beats. Weight falls off toward the ground.
+    frames = [
+        (0,0,0,0),(4,4,-6,-6),(9,7,-11,-12),(13,10,0,1),
+        (16,-5,8,6),(18,9,-7,-8),(20,4,-2,-3),(23,-3,7,6),
+        (25,7,-8,-9),(26.5,-5,0,5),(28,3,-2,-6),(29,0,0,1),
+        (32,0,-6,-5),(35,-5,12,6),(38,2,-7,-3),(42,0,7,1),
+        (51,0,3,0),(58,0,8,1),(63,2,-4,-2),(66,0,12,6),
+        (69,-2,-6,-4),(72,0,1,1),(76,1,-3,-3),(81,1,6,6),
+        (85,6,15,14),(88,5,11,11),(91,6,16,15),(94,6,12,12),
+        (96,6,15,14),(98,-2,-4,-4),(100,0,0,0)
+    ]
     yield """<style>
-    /* Separate the flight path from the roll to preserve angular velocity. */
+    .joint{transform-origin:149px 214px}
+    .lift,.roll{transform-origin:182px 175px}
+    .magic{opacity:0;transform-origin:144px 218px}
+    .whiskers{transform-origin:263px 225px}
+    .aura,.dream,.heart,.meteor{opacity:0}
+    .moth{transform:translate(331px,153px)}
+    .paw{transform-origin:161px 343px;transform:rotate(73deg);opacity:0}
+    .wing{transform-origin:0 0}
     @keyframes lift {
-      0%,21%,78%,100%{transform:translate(0,0) scale(1)}
-      21%{animation-timing-function:cubic-bezier(.18,.68,.34,1)}
-      32%{transform:translate(-31px,-63px) scale(.61)}
-      39%{transform:translate(-49px,-51px) scale(.58)}
-      53%{transform:translate(29px,-64px) scale(.58)}
-      60%{transform:translate(40px,-53px) scale(.61)}
-      68%{transform:translate(8px,-63px) scale(.68);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
+      0%,35%,65%,100%{transform:translate(0,0) scale(1)}
+      35%{animation-timing-function:cubic-bezier(.17,.71,.34,1)}
+      40%{transform:translate(-20px,-63px) scale(.72)}
+      44%{transform:translate(-96px,-49px) scale(.7)}
+      53%{transform:translate(126px,-55px) scale(.74)}
+      56%{transform:translate(143px,-32px) scale(.74)}
+      61%{transform:translate(12px,-65px) scale(.73);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
     }
     @keyframes roll {
-      0%,30%{transform:rotate(0deg)}
-      35%{transform:rotate(-16deg);animation-timing-function:cubic-bezier(.34,0,.66,1)}
-      56%{transform:rotate(373deg)}
-      63%{transform:rotate(353deg)}
-      71%,100%{transform:rotate(360deg)}
+      0%,40%{transform:rotate(0deg)}
+      42%{transform:rotate(-18deg);animation-timing-function:cubic-bezier(.32,0,.68,1)}
+      53%{transform:rotate(372deg)}
+      57%{transform:rotate(350deg)}
+      63%,100%{transform:rotate(360deg)}
     }
     @keyframes portal {
-      0%,21%,78%,100%{opacity:0;transform:scale(.33)}
-      29%,68%{opacity:1;transform:scale(1)}
+      0%,35%,65%,100%{opacity:0;transform:scale(.33)}
+      39%,61%{opacity:1;transform:scale(1)}
     }
     @keyframes drift {
       0%{opacity:0;transform:translateY(15px) scale(.3)}
       40%{opacity:1}100%{opacity:0;transform:translateY(-32px) scale(1.25)}
     }
     @keyframes stream {to{stroke-dashoffset:-60}}
-    @keyframes brighten{
-      0%,21%,78%,100%{opacity:0}
-      31%,68%{opacity:1}
-    }
-    .aura{opacity:0}
-    .lift,.roll{transform-origin:182px 175px}
-    .magic{opacity:0;transform-origin:144px 218px}
+    @keyframes brighten{0%,35%,65%,100%{opacity:0}40%,61%{opacity:1}}
     @keyframes blink {
-      0%,15%,22%,73%,82%,100%{transform:scaleY(1)}
-      18%,19%,77%,79%{transform:scaleY(.02)}
+      0%,2%,4%,24%,26%,34%,37%,64%,68%,80%,98%,100%{transform:scaleY(1)}
+      3%,25%,35%,66%,83%,96%{transform:scaleY(.02)}
     }
     @keyframes breeze{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(14deg)}}
     @keyframes twitch{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-6deg)}}
-    @keyframes heart{0%{opacity:0;transform:translate(236px,112px) scale(.6)}
-      28%,58%{opacity:1}100%{opacity:0;transform:translate(266px,39px) scale(1.25)}}
-    .whiskers{transform-origin:263px 225px}
-    .heart{opacity:0}
-    .mist{display:none}
-    @media(max-width:184px){
-      svg.card .dots use{stroke-width:3.6}
-      svg.card .backdrop{display:none}
-      svg.card .mist{display:block}
+    @keyframes heart{
+      0%,68%,80%,100%{opacity:0;transform:translate(244px,125px) scale(.3)}
+      71%{opacity:1;transform:translate(258px,91px) scale(1)}
+      76%{opacity:.85;transform:translate(275px,54px) scale(1.18)}
+      79%{opacity:0;transform:translate(278px,44px) scale(1.25)}
     }
-    .joint{transform-origin:149px 214px}
+    @keyframes chase{
+      0%,100%{transform:translate(331px,153px) rotate(10deg)}
+      6%{transform:translate(296px,126px) rotate(-14deg)}
+      9%{transform:translate(337px,94px) rotate(23deg)}
+      14%{transform:translate(287px,194px) rotate(-17deg)}
+      18%{transform:translate(304px,171px) rotate(4deg)}
+      21%{transform:translate(371px,129px) rotate(39deg)}
+      24%{transform:translate(318px,216px) rotate(-25deg)}
+      27%{transform:translate(375px,110px) rotate(28deg)}
+      34%{transform:translate(482px,52px) rotate(45deg)}
+      75%{transform:translate(485px,215px) rotate(-35deg)}
+      86%{transform:translate(364px,209px) rotate(17deg)}
+      92%{transform:translate(303px,236px) rotate(-15deg)}
+      96%{transform:translate(279px,232px) rotate(0deg)}
+    }
+    @keyframes flap {0%,100%{transform:scaleX(1)}50%{transform:scaleX(.24)}}
+    @keyframes bat {
+      0%,13%,30%,100%{transform:rotate(73deg);opacity:0}
+      15%,27%{opacity:1}
+      16%{transform:rotate(49deg)}
+      18%{transform:rotate(-8deg)}
+      21%{transform:rotate(32deg)}
+      24%{transform:rotate(5deg)}
+      26%{transform:rotate(28deg)}
+    }
+    @keyframes nap{
+      0%,82%,97%,100%{opacity:0;transform:translate(268px,162px) scale(.4)}
+      86%{opacity:1;transform:translate(292px,140px) scale(.72)}
+      93%{opacity:1;transform:translate(312px,110px) scale(1)}
+      96%{opacity:0;transform:translate(322px,89px) scale(1.12)}
+    }
+    @keyframes twinkle{0%,100%{opacity:.28}50%{opacity:1}}
+    @keyframes shooting{
+      0%,28%{opacity:0;transform:translate(0,0)}
+      29%{opacity:1}34%,100%{opacity:0;transform:translate(-182px,86px)}
+    }
+    @media(max-width:480px){.dots use{stroke-width:2.85}}
     """
     for k in range(1,25):
-        t = k / 24
+        t = k/24
         w = t*t*(3-2*t)
-        for name, frames in poses.items():
-            yield f'@keyframes {name}{k}{{'
-            for pct,dx,dy,deg in frames:
-                yield (f'{pct}%{{transform:translate({dx*w:.2f}px,{dy*w:.2f}px) '
-                       f'rotate({deg*w:.2f}deg)}}')
-            yield '}'
-    yield """@media(prefers-reduced-motion:no-preference){
-      .aura{animation:brighten 8s ease-in-out infinite}
-      .lift{animation:lift 8s ease-in-out infinite}
-      .roll{animation:roll 8s ease-in-out infinite}
-      .magic{animation:portal 8s ease-in-out infinite}
+        yield f'@keyframes look{k}{{'
+        for pct,dx,dy,deg in frames:
+            yield (f'{pct}%{{transform:translate({dx*w:.2f}px,{dy*w:.2f}px) '
+                   f'rotate({deg*w:.2f}deg)}}')
+        yield '}'
+    yield '@media(prefers-reduced-motion:no-preference){'
+    for part,key in [('lift','lift'),('roll','roll'),('magic','portal'),('aura','brighten'),
+                     ('eye','blink'),('paw','bat'),('moth','chase'),('heart','heart'),
+                     ('dream','nap'),('meteor','shooting'),('joint','var(--look)')]:
+        yield f'.{part}{{animation:{key} 18s ease-in-out infinite}}'
+    yield """
       .dust{animation:drift 1.5s ease-out infinite}
       .orbit{animation:stream 1.4s linear infinite}
       .lock{animation:breeze 2.35s ease-in-out infinite}
       .whiskers{animation:twitch 2.1s ease-in-out infinite}
-      .eye{animation:blink 8s ease-in-out infinite}
-      .joint{animation:var(--look) 8s ease-in-out infinite}
+      .wing{animation:flap .29s ease-in-out infinite}
+      .star{animation:twinkle 3.6s ease-in-out infinite}
     }
-    """
-    # The same illustration is embedded inline on Pages and as an image in the README.
-    for selector, media in [("#cat.happy ", "all"), ("", "(min-width:239px)")]:
-        root = "svg.card " if not selector else selector
-        yield f"""@media {media}{{
-          {root}.eye{{animation:none;transform:scaleY(.02)}}
-          {root}.heart{{opacity:1;transform:translate(254px,75px)}}
-        }}
-        @media {media} and (prefers-reduced-motion:no-preference){{
-          {root}.joint{{animation:var(--rub) 2.85s ease-in-out infinite}}
-          {root}.heart{{animation:heart 2.85s ease-out infinite}}
-        }}"""
-    yield "</style>"
+    </style>"""
+
+
+def night(stats):
+    # Public activity seeds the sky. Bound the output size for large accounts.
+    repos,stars,commits = stats
+    rng = random.Random(login)
+    yield """<defs>
+    <radialGradient id="skywash" cx="38%" cy="59%" r="70%">
+      <stop stop-color="#255863"/><stop offset=".52" stop-color="#192f49"/><stop offset="1" stop-color="#0c1021"/>
+    </radialGradient>
+    <radialGradient id="glow"><stop stop-color="#e5daff" stop-opacity=".45"/><stop offset="1" stop-color="#a88aff" stop-opacity="0"/></radialGradient>
+    <pattern id="screen" width="3" height="3" patternUnits="userSpaceOnUse" x="1" y="1">
+      <circle cx="1.5" cy="1.5" r=".68" fill="#93d3e0" opacity=".25"/>
+    </pattern>
+    <path id="spark" d="M0 -6L1 -1 6 0 1 1 0 6 -1 1 -6 0 -1 -1Z"/>
+    </defs>
+    <path fill="url(#skywash)" d="M-80 12H458V326H-80Z"/>
+    <path fill="url(#screen)" d="M-80 12H458V326H-80Z"/>
+    <circle cx="-15" cy="72" r="63" fill="url(#glow)"/>
+    <path d="M-9 49A23 23 0 1 0 7 81A21 21 0 0 1 -9 49" fill="#fee5b9"/>"""
+    for _ in range(85+min(commits,180)):
+        x,y = rng.randrange(-78,456),rng.randrange(13,325)
+        yield f'<circle cx="{x}" cy="{y}" r="{rng.uniform(.28,.94):.2f}" fill="#d4e5ff" opacity="{rng.uniform(.28,.85):.2f}"/>'
+    for i in range(7+min(stars,18)):
+        x,y = rng.randrange(-60,440),rng.randrange(32,296)
+        yield (f'<use href="#spark" class="star" x="{x}" y="{y}" fill="{[mint,violet,"#ffdc9d"][i%3]}" '
+               f'style="animation-delay:-{rng.random()*3:.2f}s"/>')
+    points = [(323,64),(348,48),(365,63),(391,54),(412,76),(430,75),(436,94)]
+    points = points[:min(len(points),max(3,repos))]
+    yield '<polyline fill="none" stroke="#a3abd6" stroke-opacity=".6" stroke-width=".8" points="' + ' '.join(f'{x},{y}' for x,y in points)+'"/>'
+    for x,y in points:
+        yield f'<circle cx="{x}" cy="{y}" r="1.9" fill="#efe7ff"/>'
+    yield """<g class="meteor"><path d="M336 49l96 -40 -93 44Z" fill="#a3ecff" opacity=".7"/><use href="#spark" x="336" y="51" fill="white"/></g>"""
+    for i,color in enumerate(["#172c49","#102137","#0c172c"]):
+        path = "M-80 326"
+        for x in range(-80,464,6):
+            y = 260+20*i+13*math.sin(x/39+i*2)+rng.uniform(-3,3)
+            path += f"L{x} {y:.1f}"
+        yield f'<path d="{path}V326Z" fill="{color}" opacity=".9"/>'
+
+
+def butterfly():
+    yield '<g class="moth"><circle r="36" fill="url(#glow)"/>'
+    for side in [1,-1]:
+        yield f'<g transform="scale({side} 1)"><g class="wing">'
+        yield """<path d="M0 0Q-8 -15 -21 -15Q-24 -2 -9 2Q-16 3 -13 11Q-4 15 0 1" fill="#ffc57b"/>
+        <path d="M-1 1L-19 -12Q-17 -2 -1 1M-2 2L-11 9Q-5 12 -2 2" fill="#fa8799"/>
+        <circle cx="-17" cy="-11" r="1.7" fill="#fff4ce"/></g>
+        <path d="M0 -3Q-1 -8 -5 -8" stroke="#fff0c3" stroke-width="1.2" fill="none"/></g>"""
+    yield """<path stroke="#fff2cd" stroke-width="3" d="M0 -3V6"/></g>
+    <g class="dream" stroke="#d4c5ff" stroke-width="3" fill="none" stroke-linejoin="round">
+      <path d="M0 0h8l-8 9h8M14 -13h12l-12 14h12M34 -31h15l-15 18h15"/>
+    </g>"""
+
+
+def forepaw():
+    # Pivot below the bottom of the frame. The second swing follows the moth down.
+    yield """<g class="paw">
+      <path fill="#142638" stroke="#619d9d" stroke-width="1.4"
+        d="M148 397Q173 278 254 213Q261 184 278 192Q290 181 299 196Q313 193 311 212Q309 235 281 248Q227 319 216 388Z"/>
+      <path d="M150 392Q171 285 260 215Q269 187 280 195Q301 181 308 209Q309 235 277 245Q211 326 210 368Z" fill="url(#screen)"/>
+      <path d="M265 215Q280 218 284 232M284 198L288 208M300 200L301 209M236 240l26 12M222 253l24 10M204 269l23 11" stroke="#578091" stroke-width="4" fill="none" stroke-dasharray="1 3"/>
+      <g fill="#da94ab"><ellipse cx="271" cy="204" rx="5" ry="7"/><ellipse cx="289" cy="198" rx="5" ry="7"/>
+      <ellipse cx="302" cy="212" rx="5" ry="7"/><path d="M271 224Q274 211 283 219Q298 221 287 232Q279 239 271 224"/></g>
+    </g>"""
+
 
 
 def joint(k):
-    return f'<g class="joint" style="--look:look{k};--rub:rub{k}">'
+    return f'<g class="joint" style="--look:look{k}">'
 
 
 def stipple(bands):
@@ -217,7 +305,7 @@ def stipple(bands):
         yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.27+1.68*t:.2f}"/>'
 
 
-def portrait(user):
+def portrait(user,stats):
     p = cfg["portrait"]
     raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
     im = ImageOps.fit(Image.open(BytesIO(raw)).convert("L"), (100, 100))
@@ -237,11 +325,10 @@ def portrait(user):
     head = Image.new("1", im.size)
     if eyes:
         ImageDraw.Draw(head).polygon([
-            (16,45),(22,35),(32,29),(32,16),(79,16),(86,42),(86,67),
+            (16,45),(22,34),(26,31),(32,29),(32,16),(79,16),(86,42),(86,67),
             (74,71),(64,74),(56,77),(47,77),(37,74),(28,68),(21,61),
             (17,56),(15,51)
         ], fill=1)
-    perimeter = silhouette.convert("L").filter(ImageFilter.MaxFilter(13))
     layers = defaultdict(lambda: defaultdict(list))
     for y in range(100):
         for x in range(100):
@@ -252,23 +339,17 @@ def portrait(user):
             weight *= min(1, max(.12, (152-soft.getpixel(point))/52))
             value = weight*t + (1-weight)*haze
             dot = f"M{28+x*3} {28+y*3}h.01"
-            if eyes:
-                # Paint the continuation of the diffuse background behind the moving coat.
-                sky = .35+.18*(1-x/100)+.025*math.sin(x/10+y/6)
-                if not perimeter.getpixel(point):
-                    sky = .4*value+.6*sky
-                layers["sky"][round(31*sky)].append(dot)
-                if not silhouette.getpixel(point):
-                    continue
+            if eyes and (not silhouette.getpixel(point) or (x==0 and y<67)):
+                continue
             # Diagonal sections of the ruff flex toward the planted chest.
             # The face, chin, eye highlights and whisker roots travel as one.
             k = min(24,max(0,round((99-y+.34*(x-56))*.96))) if eyes else 0
             layer = k
-            if eyes and x<23 and not head.getpixel(point):
+            if eyes and not head.getpixel(point):
                 shoulder = 56+.013*(x-23)**2
-                if y < shoulder:
+                if x<27 and (y < shoulder or y<67-.98*x):
                     continue
-                if y < shoulder+2:
+                if x<27 and y < shoulder+2:
                     value = .44+.075*math.sin(x*1.5)
             if head.getpixel(point):
                 layer = 25
@@ -291,15 +372,24 @@ def portrait(user):
                     value = 1
                 break
             layers[layer][min(31,round(31*value))].append(dot)
+    if eyes:
+        # Continue the cropped coat beyond the original photograph.
+        for x in range(-38,0):
+            edge = 67 - .89*x + .008*x*x
+            for y in range(math.ceil(edge),100):
+                tone = .24+.08*math.sin(.34*y+.52*x)+.045*math.cos(.92*y-.32*x)
+                tone += .33*math.exp(-(y-edge)/3)
+                # Mirror and fade the photographed fur at the left seam.
+                seam = min(1,-x/15)
+                t = max(0,min(1,(sharp.getpixel((-x-1,y))-22)/131))
+                tone = tone*seam+t*(1-seam)
+                k = min(24,max(0,round((99-y+.34*(x-56))*.96)))
+                layers[k][round(31*tone)].append(f"M{28+x*3} {28+y*3}h.01")
     yield from motion()
     yield '<g id="portrait">'
-    yield '<clipPath id="frame"><rect x="26" y="26" width="301" height="301" rx="22"/></clipPath>'
+    yield '<clipPath id="frame"><rect x="-80" y="12" width="538" height="314" rx="12"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    yield '<radialGradient id="mist" cx="32%" cy="25%" r="85%"><stop stop-color="#467a84"/><stop offset="1" stop-color="#182c40"/></radialGradient>'
-    yield '<rect class="mist" x="26" y="26" width="301" height="301" fill="url(#mist)"/>'
-    yield '<g class="backdrop">'
-    yield from stipple(layers["sky"])
-    yield '</g>'
+    yield from night(stats)
     # Use the very same moving paths to back the dots. A fixed cutout would
     # leave a dark sliver along the shoulder when the cat looks up.
     yield '<defs>'
@@ -334,6 +424,8 @@ def portrait(user):
         yield '</g></g></g>'
     if eyes:
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
+        yield from forepaw()
+        yield from butterfly()
     yield '</g></g>'
 
 
@@ -366,40 +458,10 @@ def stardust():
     yield '</g>'
 
 
-def profile(user):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" class="card" width="236" height="236" '
-            f'viewBox="26 26 301 301"><title>{escape(login)}</title>\n'
-            + rect(26,26,301,301,bg,22)+"\n"+"\n".join(part.rstrip() for part in portrait(user))+'\n</svg>\n').encode()
-
-
-def info(user,stats):
-    out = [label(31,48,"HELLO, I'M",mint,15,True),
-           label(29,107,login,white,47,True),
-           label(31,148," ".join((user.get("bio") or "").split())[:37],muted,17),
-           rect(31,177,434,1,"#2a364d")]
-    for x,(n,title) in zip([31,193,321],stats):
-        out += [label(x,222,f"{n:,}",mint,25,True), label(x,248,title,muted,15)]
-    out.append('<path d="M407 54l4 13 13 4-13 4-4 13-4-13-13-4 13-4Z M446 36l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#c3aeff"/>')
-    compact = [label(31,76,login,white,58,True),
-               label(31,131," ".join((user.get("bio") or "").split())[:27],muted,25)]
-    for x,(n,title) in zip([31,190,340],stats):
-        compact += [label(x,220,f"{n:,}",mint,44,True),
-                    label(x,267,{"Repositories":"Repos","Public commits":"Commits"}.get(title,title),muted,27)]
-    return svg(496,314,login,[
-        '<style>.small{display:none}@media(max-width:265px){.small{display:inline}.full{display:none}}</style>',
-        '<g class="full" transform="translate(0 16)">',*out,'</g>',
-        '<g class="small">',*compact,'</g>']).replace(
-        b'width="496" height="314"', b'width="416" height="263"', 1)
-
-
-def purr():
-    out = ["""<style>@keyframes pulse{50%{transform:scaleY(.25)}}
-    @media(prefers-reduced-motion:no-preference){.bar{transform-origin:0 14px;animation:pulse .68s ease-in-out infinite}}</style>"""]
-    for x in [20,178]:
-        for i,h in enumerate([4,8,15,11,6,13,8,4]):
-            out.append(f'<g class="bar" style="animation-delay:-{i*.12}s">{rect(x+6*i,14-h/2,3,h,mint,1.5)}</g>')
-    out.append(label(122,19,"purrrrr ♡",white,14,True,"middle"))
-    return svg(250,28,"Purring",out)
+def profile(user,stats):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="1076" height="628" '
+            'viewBox="-80 12 538 314"><title>Cat under the stars</title>\n'
+            + "\n".join(part.rstrip() for part in portrait(user,stats))+'\n</svg>\n').encode()
 
 
 def wisps():
@@ -456,47 +518,27 @@ def heatmap(days):
 
 def main():
     user, stats, days = live()
-    files = {"profile": profile(user), "info": info(user,stats), "purr": purr(), "activity": heatmap(days)}
-    buttons = []
-    def src(name):
+    files = {"profile": profile(user,stats), "activity": heatmap(days)}
+
+    def image(name,alt):
         digest = sha256(files[name]).hexdigest()[:16]
-        return f"https://raw.githubusercontent.com/{login}/{login}/main/assets/{name}.svg?v={digest}"
-    for i, (num, title, href) in enumerate(cfg["links"]):
-        key = f"link-{i+1}"
-        files[key] = svg(290, 58, title, [
-            label(20, 35, num, mint, 15), label(56, 35, title, white, 17, True),
-            label(248, 36, "↗", mint, 22)])
-        target = escape(href.format(url=url, login=login), quote=True)
-        buttons.append(f'<a href="{target}"><img width="31.5%" alt="{escape(title)}" src="{src(key)}"></a>')
-    best = max(days, key=lambda d: days[d][1])
-    active = sum(n>0 for _, n in days.values())
-    # Linking into a closed disclosure lets browsers open it on the image click.
-    # Keep the target above the portrait so fragment scrolling never hides the cat.
-    readme = (f'<div align="center"><table><tr>\n<td align="center" valign="middle">'
-              + '<div><details><summary>🐾 摸摸头</summary><a name="purr"></a>'
-              + f'<a href="#user-content-purr"><img width="100%" alt="Purrr" src="{src("purr")}"></a></details></div>\n'
-              + f'<a href="#user-content-purr"><img width="100%" alt="{login} · 摸摸头" src="{src("profile")}"></a></td>\n'
-              + f'<td align="center"><a href="{url}"><img width="100%" alt="{login} · GitHub" src="{src("info")}"></a></td>\n</tr></table></div>\n\n'
-              + '<p align="center">' + ' &nbsp; '.join(buttons) + '</p>\n\n'
-              + f'<a href="#user-content-year"><img width="100%" alt="GitHub contributions" src="{src("activity")}"></a>\n\n'
-              + f'<details><summary>Year in review</summary><a name="year"></a>\n\n{active} active days · Busiest day: {best} ({days[best][1]} contributions)\n\n</details>\n')
+        src = f"https://raw.githubusercontent.com/{login}/{login}/main/assets/{name}.svg?v={digest}"
+        return f'<img width="100%" alt="{alt}" src="{src}">'
+
+    readme = image("profile","A cat chasing a butterfly under the stars") + "\n\n" + image("activity","GitHub contributions") + "\n"
     Path("assets").mkdir(exist_ok=True)
     for key, data in files.items():
         Path(f"assets/{key}.svg").write_bytes(data)
     Path("README.md").write_bytes(readme.encode())
-    build_page(files["profile"].decode(), user, stats, days)
+    build_page(files["profile"].decode(), days)
 
 
-def build_page(card, user, stats, days):
+def build_page(card, days):
     # Inline the generated portrait so the page can animate individual eyelids.
     portrait_svg = card[card.index("<style>"):card.index("</svg>")]
     values = {
-        "login": escape(login), "bio": escape((user.get("bio") or "").strip()),
-        "portrait": portrait_svg, "url": escape(url),
+        "login": escape(login), "portrait": portrait_svg, "url": escape(url),
         "days": json.dumps([[str(d), *days[d]] for d in sorted(days)]),
-        "stats": "".join(f"<div><strong>{n:,}</strong>{title}</div>" for n,title in stats),
-        "links": "".join(f'<a href="{escape(href.format(url=url, login=login))}">{escape(title)} ↗</a>'
-                         for _,title,href in cfg["links"]),
     }
     page = Path("play.html").read_text(encoding="utf-8")
     page = re.sub(r"@@(\w+)@@", lambda m: values[m[1]], page)
