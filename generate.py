@@ -3,7 +3,6 @@ import json
 import os
 import re
 import time
-from collections import Counter
 from datetime import date, datetime, timezone
 from hashlib import sha256
 from html import escape
@@ -12,7 +11,7 @@ from io import BytesIO
 from pathlib import Path
 
 import requests
-from PIL import Image, ImageDraw, ImageOps, ImageFilter
+from PIL import Image, ImageChops, ImageOps, ImageFilter
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
@@ -82,21 +81,10 @@ def live():
     if len(graph.days) < 360 or not 0 <= (today - max(graph.days)).days <= 2:
         raise ValueError("Incomplete or stale GitHub calendar")
     days = {d: (level, graph.tips[key]) for d, (level, key) in graph.days.items()}
-    langs = Counter(r["language"] for r in repos if r["language"] and not r["fork"])
-    stars = sum(r["stargazers_count"] for r in repos if not r["fork"])
-    age = (today - date.fromisoformat(user["created_at"][:10])).days
-    rows = [
-        ("OS", cfg["os"]),
-        ("Uptime", f"{age:,} days on GitHub"),
-        ("Languages", " / ".join(k for k, _ in langs.most_common(3)) or "—"),
-        ("Focus", cfg["focus"]),
-        ("Contact", cfg["contact"].format(login=login)),
-        ("Repos", f"{user['public_repos']} public   /   {stars:,} stars"),
-        ("Commits", f"{search['total_count']:,} public"),
-        ("Network", f"{user['followers']:,} followers   /   {user['following']:,} following"),
-    ]
-    print(rows, len(days), sum(n for _, n in days.values()))
-    return user, rows, days
+    stats = [(user["public_repos"], "Repositories"),
+             (sum(r["stargazers_count"] for r in repos if not r["fork"]), "Stars"),
+             (search["total_count"], "Public commits")]
+    return user, stats, days
 
 
 def rect(x, y, w, h, fill, radius=0):
@@ -119,45 +107,54 @@ def svg(w, h, title, content):
 def portrait(user):
     p = cfg["portrait"]
     raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
-    im = ImageOps.fit(Image.open(BytesIO(raw)).convert("RGBA"), (100, 100))
-    # This gray cat has almost no chroma. Its outline only applies to this exact photo.
-    mask = None
-    if sha256(raw).hexdigest() == p.get("silhouette_sha256"):
-        mask = Image.new("1", im.size)
-        ImageDraw.Draw(mask).polygon([(round(x*100), round(y*100)) for x, y in p["silhouette"]], 1)
-    gray = im.convert("L").filter(ImageFilter.UnsharpMask(radius=2, percent=125, threshold=2))
-    tone = ImageOps.autocontrast(gray, cutoff=3, mask=mask.convert("L") if mask else None)
-    saturation = im.convert("RGB").convert("HSV").getchannel("S")
+    im = ImageOps.fit(Image.open(BytesIO(raw)).convert("L"), (100, 100))
+    # Keep the entire scene. Blend low-detail areas into a soft, cool halftone.
+    soft = im.filter(ImageFilter.GaussianBlur(p["background_blur"]))
+    sharp = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=135, threshold=2))
+    detail = ImageChops.difference(im, soft).filter(ImageFilter.GaussianBlur(2))
+    bands = [[] for _ in range(32)]
     for y in range(100):
         for x in range(100):
-            if not im.getpixel((x, y))[3]:
-                continue
-            if mask is not None:
-                if not mask.getpixel((x, y)):
-                    continue
-            elif saturation.getpixel((x, y)) < 255 * p["saturation_floor"]:
-                continue
-            # Luminance controls ink density only, never background extraction.
-            t = tone.getpixel((x, y))/255
-            color = "#{:02x}{:02x}{:02x}".format(int(27+132*t), int(39+211*t), int(65+162*t))
-            yield f'<circle cx="{37+x*3}" cy="{50+y*3}" r="{.79+t*.70:.2f}" fill="{color}"/>'
+            point = x, y
+            weight = min(1, detail.getpixel(point)/10)
+            t = max(0, min(1, (sharp.getpixel(point)-22)/131))
+            haze = 0.25 + soft.getpixel(point)/720
+            weight *= min(1, max(.12, (152-soft.getpixel(point))/52))
+            value = weight*t + (1-weight)*haze
+            bands[round(31*value)].append(f"M{28+x*3} {28+y*3}h.01")
+    yield '<clipPath id="frame"><rect x="26" y="26" width="301" height="301" rx="22"/></clipPath>'
+    yield '<g clip-path="url(#frame)" stroke-linecap="round">'
+    for i, dots in enumerate(bands):
+        t = i / 31
+        color = "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
+        yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.25+1.74*t:.2f}"/>'
+    yield '</g>'
 
 
-def terminal(user, rows):
-    out = [rect(0, 44, 900, 1, "#293145"), label(450, 28, f"{login}  —  ~/profile", muted, 15, anchor="middle")]
-    for x, c in zip([25, 45, 65], ["#ff7d93", "#ffcd7b", mint]):
-        out.append(rect(x, 17, 11, 11, c, 6))
-    out.extend(portrait(user))
-    out += [label(366, 84, login + "@github", mint, 21, True),
-            label(366, 107, "─" * 25, muted, 15)]
-    for i, (key, value) in enumerate(rows):
-        y = 135 + i*29
-        out += [label(366, y, key, violet, 17, True), label(474, y, ":", muted),
-                label(500, y, value, white, min(17, 590//max(1, len(value))))]
-    out += [label(37, 381, "~ $", mint, 19, True), label(86, 381, "neofetch", white, 18), rect(186, 364, 10, 19, mint)]
-    for i, color in enumerate(["#34425a", "#fe8298", mint, "#ffd18b", "#82baff", violet, "#7fddee", white]):
-        out.append(rect(366+i*32, 363, 32, 18, color))
-    return svg(900, 408, login + " | neofetch", out)
+def profile(user, stats):
+    out = ["""<style>
+    @keyframes blink {0%,42%,47%,100%{transform:scaleY(1)}44%,45%{transform:scaleY(.13)}}
+    @keyframes hover {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes glint {0%,100%{opacity:.22}50%{opacity:1}}
+    @media (prefers-reduced-motion:no-preference){
+      .eyes{transform-origin:0px 123px;animation:blink 4s infinite}
+      .cat{animation:hover 4s ease-in-out infinite}
+      .spark{animation:glint 2.8s ease-in-out infinite}
+    }</style>""", *portrait(user)]
+    out += [label(373, 91, "HELLO, I'M", mint, 17, True),
+            label(369, 154, login, white, 53, True),
+            label(373, 195, " ".join((user.get("bio") or "").split())[:40], muted, 19),
+            rect(373, 228, 484, 1, "#2a364d")]
+    for x, (n, title) in zip([373, 561, 716], stats):
+        out += [label(x, 273, f"{n:,}", mint, 26, True), label(x, 301, title, muted, 15)]
+    out += [f"""<g class="cat" fill="none" stroke="{violet}" stroke-linejoin="round" stroke-width="4">
+      <path d="M741 109L745 78L768 97Q784 94 800 97L823 78L827 109C847 175 721 175 741 109Z"/>
+      <path class="eyes" d="M763 118v10M805 118v10" stroke="{mint}" stroke-linecap="round"/>
+      <path d="M775 131q4 8 9 0q5 8 9 0M724 125l20 4M725 138l19 -3M844 125l-20 4M843 138l-19 -3" stroke-width="3"/>
+    </g>"""]
+    for i, (x,y,r) in enumerate([(718,83,10),(797,59,6),(845,164,8),(744,178,5)]):
+        out.append(f'<path class="spark" style="animation-delay:-{i*.65}s" fill="{mint}" d="M{x} {y-r}l{r*.25} {r*.75} {r*.75} {r*.25} {-r*.75} {r*.25} {-r*.25} {r*.75} {-r*.25} {-r*.75} {-r*.75} {-r*.25} {r*.75} {-r*.25}Z"/>')
+    return svg(900, 353, login + " | GitHub", out)
 
 
 def heatmap(days):
@@ -166,7 +163,10 @@ def heatmap(days):
     def pos(d):
         return 63 + ((d-start).days + offset)//7 * 15
     total = sum(n for _, n in days.values())
-    out = [label(27, 35, "$", mint, 19, True), label(51, 35, "git contributions", white, 18, True),
+    out = ["""<style>
+    @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.5}}
+    @media (prefers-reduced-motion:no-preference){.active{animation:wave 6s ease-in-out infinite}}
+    </style>""", label(27, 35, "Contributions", white, 18, True),
            label(870, 35, f"{total:,} in the last year", mint, 16, anchor="end")]
     for i, name in enumerate(["Mon", "Wed", "Fri"]):
         out.append(label(24, 104+i*30, name, muted, 12))
@@ -175,7 +175,8 @@ def heatmap(days):
         if d.day == 1 and x < 836:
             out.append(label(x, 67, calendar.month_abbr[d.month], muted, 13))
         y = 78 + (d.weekday()+1)%7 * 15
-        out.append(f'<g><title>{d}: {count}</title>{rect(x, y, 12, 12, cfg["levels"][level], 3)}</g>')
+        motion = f' class="active" style="animation-delay:{(x-855)/180:.2f}s"' if level else ""
+        out.append(f'<g{motion}><title>{d}: {count}</title>{rect(x, y, 12, 12, cfg["levels"][level], 3)}</g>')
     out.extend([label(63, 211, f"{start}  /  {max(days)}", muted, 13),
                 label(690, 211, "Less", muted, 13), label(826, 211, "More", muted, 13)])
     for i, color in enumerate(cfg["levels"]):
@@ -184,8 +185,8 @@ def heatmap(days):
 
 
 def main():
-    user, rows, days = live()
-    files = {"terminal": terminal(user, rows), "activity": heatmap(days)}
+    user, stats, days = live()
+    files = {"profile": profile(user, stats), "activity": heatmap(days)}
     buttons = []
     def src(name):
         digest = sha256(files[name]).hexdigest()[:16]
@@ -197,7 +198,7 @@ def main():
             label(248, 36, "↗", mint, 22)])
         target = escape(href.format(url=url, login=login), quote=True)
         buttons.append(f'<a href="{target}"><img width="31.5%" alt="{escape(title)}" src="{src(key)}"></a>')
-    readme = (f'<img width="100%" alt="{login} neofetch" src="{src("terminal")}">\n\n'
+    readme = (f'<img width="100%" alt="{login} profile" src="{src("profile")}">\n\n'
               + '<p align="center">' + ' &nbsp; '.join(buttons) + '</p>\n\n'
               + f'<img width="100%" alt="GitHub contributions" src="{src("activity")}">\n')
     Path("assets").mkdir(exist_ok=True)

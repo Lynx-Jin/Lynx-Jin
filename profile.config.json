@@ -1,21 +1,33 @@
 {
   "username": "Lynx-Jin",
-  "os": "Windows",
-  "focus": "Federated Learning",
-  "contact": "@{login}",
   "portrait": {
     "source": "avatar",
-    "saturation_floor": 0.085,
-    "silhouette_sha256": "2fb462dff56f295c83c3882c5b5e6108e3f0dbe2299ac581ae8429b92f2a1136",
-    "silhouette": [[0,0.69],[0.09,0.49],[0.2,0.27],[0.31,0.32],[0.33,0.17],[0.44,0.21],[0.54,0.18],[0.77,0.2],[0.73,0.26],[0.82,0.47],[0.81,0.57],[0.83,0.62],[0.77,0.69],[0.69,0.73],[0.61,0.84],[0.62,1],[0,1]]
+    "background_blur": 2.8
   },
   "links": [
-    ["01", "Repositories", "{url}?tab=repositories"],
-    ["02", "DFLLib", "{url}/DFLLib"],
-    ["03", "Stars", "{url}?tab=stars"]
+    [
+      "01",
+      "Repositories",
+      "{url}?tab=repositories"
+    ],
+    [
+      "02",
+      "Followers",
+      "{url}?tab=followers"
+    ],
+    [
+      "03",
+      "Stars",
+      "{url}?tab=stars"
+    ]
   ],
   "background": "#101521",
   "accent": "#60ebce",
-  "levels": ["#232e40", "#205b61", "#238c83", "#38beaa", "#78f4cb"]
+  "levels": [
+    "#232e40",
+    "#205b61",
+    "#238c83",
+    "#38beaa",
+    "#78f4cb"
+  ]
 }
-

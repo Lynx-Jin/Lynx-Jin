@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="233" viewBox="0 0 900 233" font-family="Consolas, DejaVu Sans Mono, monospace"><title>26 contributions</title><rect x="0" y="0" width="900" height="233" rx="15" fill="#101521"/>
-<text x="27" y="35" font-size="19" fill="#60ebce" font-weight="700" text-anchor="start">$</text>
-<text x="51" y="35" font-size="18" fill="#e3ebf9" font-weight="700" text-anchor="start">git contributions</text>
+<style>
+    @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.5}}
+    @media (prefers-reduced-motion:no-preference){.active{animation:wave 6s ease-in-out infinite}}
+    </style>
+<text x="27" y="35" font-size="18" fill="#e3ebf9" font-weight="700" text-anchor="start">Contributions</text>
 <text x="870" y="35" font-size="16" fill="#60ebce" font-weight="400" text-anchor="end">26 in the last year</text>
 <text x="24" y="104" font-size="12" fill="#94a5c0" font-weight="400" text-anchor="start">Mon</text>
 <text x="24" y="134" font-size="12" fill="#94a5c0" font-weight="400" text-anchor="start">Wed</text>
@@ -13,8 +16,8 @@
 <g><title>2025-12-19: 0</title><rect x="63" y="153" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2025-12-20: 0</title><rect x="63" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2025-12-21: 0</title><rect x="78" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2025-12-22: 3</title><rect x="78" y="93" width="12" height="12" rx="3" fill="#238c83"/></g>
-<g><title>2025-12-23: 4</title><rect x="78" y="108" width="12" height="12" rx="3" fill="#38beaa"/></g>
+<g class="active" style="animation-delay:-4.32s"><title>2025-12-22: 3</title><rect x="78" y="93" width="12" height="12" rx="3" fill="#238c83"/></g>
+<g class="active" style="animation-delay:-4.32s"><title>2025-12-23: 4</title><rect x="78" y="108" width="12" height="12" rx="3" fill="#38beaa"/></g>
 <g><title>2025-12-24: 0</title><rect x="78" y="123" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2025-12-25: 0</title><rect x="78" y="138" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2025-12-26: 0</title><rect x="78" y="153" width="12" height="12" rx="3" fill="#232e40"/></g>
@@ -111,7 +114,7 @@
 <g><title>2026-03-24: 0</title><rect x="273" y="108" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-03-25: 0</title><rect x="273" y="123" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-03-26: 0</title><rect x="273" y="138" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2026-03-27: 1</title><rect x="273" y="153" width="12" height="12" rx="3" fill="#205b61"/></g>
+<g class="active" style="animation-delay:-3.23s"><title>2026-03-27: 1</title><rect x="273" y="153" width="12" height="12" rx="3" fill="#205b61"/></g>
 <g><title>2026-03-28: 0</title><rect x="273" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-03-29: 0</title><rect x="288" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-03-30: 0</title><rect x="288" y="93" width="12" height="12" rx="3" fill="#232e40"/></g>
@@ -238,15 +241,15 @@
 <g><title>2026-07-25: 0</title><rect x="528" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-07-26: 0</title><rect x="543" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-07-27: 0</title><rect x="543" y="93" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2026-07-28: 2</title><rect x="543" y="108" width="12" height="12" rx="3" fill="#238c83"/></g>
-<g><title>2026-07-29: 6</title><rect x="543" y="123" width="12" height="12" rx="3" fill="#78f4cb"/></g>
+<g class="active" style="animation-delay:-1.73s"><title>2026-07-28: 2</title><rect x="543" y="108" width="12" height="12" rx="3" fill="#238c83"/></g>
+<g class="active" style="animation-delay:-1.73s"><title>2026-07-29: 6</title><rect x="543" y="123" width="12" height="12" rx="3" fill="#78f4cb"/></g>
 <g><title>2026-07-30: 0</title><rect x="543" y="138" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-07-31: 0</title><rect x="543" y="153" width="12" height="12" rx="3" fill="#232e40"/></g>
 <text x="543" y="67" font-size="13" fill="#94a5c0" font-weight="400" text-anchor="start">Aug</text>
 <g><title>2026-08-01: 0</title><rect x="543" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-08-02: 0</title><rect x="558" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-08-03: 0</title><rect x="558" y="93" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2026-08-04: 2</title><rect x="558" y="108" width="12" height="12" rx="3" fill="#238c83"/></g>
+<g class="active" style="animation-delay:-1.65s"><title>2026-08-04: 2</title><rect x="558" y="108" width="12" height="12" rx="3" fill="#238c83"/></g>
 <g><title>2026-08-05: 0</title><rect x="558" y="123" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-08-06: 0</title><rect x="558" y="138" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-08-07: 0</title><rect x="558" y="153" width="12" height="12" rx="3" fill="#232e40"/></g>
@@ -342,7 +345,7 @@
 <g><title>2026-11-02: 0</title><rect x="753" y="93" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-03: 0</title><rect x="753" y="108" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-04: 0</title><rect x="753" y="123" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2026-11-05: 3</title><rect x="753" y="138" width="12" height="12" rx="3" fill="#238c83"/></g>
+<g class="active" style="animation-delay:-0.57s"><title>2026-11-05: 3</title><rect x="753" y="138" width="12" height="12" rx="3" fill="#238c83"/></g>
 <g><title>2026-11-06: 0</title><rect x="753" y="153" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-07: 0</title><rect x="753" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-08: 0</title><rect x="768" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
@@ -355,8 +358,8 @@
 <g><title>2026-11-15: 0</title><rect x="783" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-16: 0</title><rect x="783" y="93" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-17: 0</title><rect x="783" y="108" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2026-11-18: 2</title><rect x="783" y="123" width="12" height="12" rx="3" fill="#238c83"/></g>
-<g><title>2026-11-19: 2</title><rect x="783" y="138" width="12" height="12" rx="3" fill="#238c83"/></g>
+<g class="active" style="animation-delay:-0.40s"><title>2026-11-18: 2</title><rect x="783" y="123" width="12" height="12" rx="3" fill="#238c83"/></g>
+<g class="active" style="animation-delay:-0.40s"><title>2026-11-19: 2</title><rect x="783" y="138" width="12" height="12" rx="3" fill="#238c83"/></g>
 <g><title>2026-11-20: 0</title><rect x="783" y="153" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-21: 0</title><rect x="783" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-11-22: 0</title><rect x="798" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
@@ -383,7 +386,7 @@
 <g><title>2026-12-12: 0</title><rect x="828" y="168" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-12-13: 0</title><rect x="843" y="78" width="12" height="12" rx="3" fill="#232e40"/></g>
 <g><title>2026-12-14: 0</title><rect x="843" y="93" width="12" height="12" rx="3" fill="#232e40"/></g>
-<g><title>2026-12-15: 1</title><rect x="843" y="108" width="12" height="12" rx="3" fill="#205b61"/></g>
+<g class="active" style="animation-delay:-0.07s"><title>2026-12-15: 1</title><rect x="843" y="108" width="12" height="12" rx="3" fill="#205b61"/></g>
 <text x="63" y="211" font-size="13" fill="#94a5c0" font-weight="400" text-anchor="start">2025-12-14  /  2026-12-15</text>
 <text x="690" y="211" font-size="13" fill="#94a5c0" font-weight="400" text-anchor="start">Less</text>
 <text x="826" y="211" font-size="13" fill="#94a5c0" font-weight="400" text-anchor="start">More</text>
