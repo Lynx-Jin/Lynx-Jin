@@ -2,7 +2,24 @@
   "username": "Lynx-Jin",
   "portrait": {
     "source": "avatar",
-    "background_blur": 2.8
+    "background_blur": 2.8,
+    "eye_photo": "2fb462dff56f295c83c3882c5b5e6108e3f0dbe2299ac581ae8429b92f2a1136",
+    "eyes": [
+      [
+        66.2,
+        51.7,
+        4.65,
+        4.45,
+        0.29
+      ],
+      [
+        79.15,
+        46.7,
+        1.6,
+        3.95,
+        -0.32
+      ]
+    ]
   },
   "links": [
     [
@@ -29,5 +46,6 @@
     "#238c83",
     "#38beaa",
     "#78f4cb"
-  ]
+  ],
+  "play_url": "https://lynx-jin.github.io/Lynx-Jin/"
 }

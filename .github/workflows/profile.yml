@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
+    paths: [play.html, generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
 permissions:
   contents: write
 concurrency:
@@ -35,3 +35,18 @@ jobs:
             git commit -m "Refresh live profile"
             git push origin HEAD:main
           fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  publish:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

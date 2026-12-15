@@ -1,4 +1,6 @@
 import calendar
+import math
+from collections import defaultdict
 import json
 import os
 import re
@@ -112,7 +114,9 @@ def portrait(user):
     soft = im.filter(ImageFilter.GaussianBlur(p["background_blur"]))
     sharp = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=135, threshold=2))
     detail = ImageChops.difference(im, soft).filter(ImageFilter.GaussianBlur(2))
-    bands = [[] for _ in range(32)]
+    # Eye coordinates are tied to the actual photo. Never draw eyes on a replacement avatar.
+    eyes = p["eyes"] if sha256(raw).hexdigest() == p["eye_photo"] else []
+    layers = defaultdict(lambda: defaultdict(list))
     for y in range(100):
         for x in range(100):
             point = x, y
@@ -121,38 +125,60 @@ def portrait(user):
             haze = 0.25 + soft.getpixel(point)/720
             weight *= min(1, max(.12, (152-soft.getpixel(point))/52))
             value = weight*t + (1-weight)*haze
-            bands[round(31*value)].append(f"M{28+x*3} {28+y*3}h.01")
+            dot = f"M{28+x*3} {28+y*3}h.01"
+            layer = "fur"
+            for n, (cx, cy, rx, ry, slope) in enumerate(eyes):
+                u, v = (x-cx)/rx, (y-cy-slope*(x-cx))/ry
+                if u*u + v*v > 1.22:
+                    continue
+                # Under each eye, sample nearby fur to form the two curved lids.
+                seam = .28 - .48*u*u
+                coat = soft.getpixel((x, round(cy-ry-2)))/220
+                lid = .03 if abs(v-seam)<.17 else coat + (.17 if .17<v-seam<.48 else 0)
+                layers["fur"][round(31*lid)].append(dot)
+                layer = f"eye{n}"
+                value = .04 + (.26+.16*v)*max(0, (u*u+v*v-.36)*1.55) + .24*value
+                if n == 0 and (u+.23)**2+(v+.37)**2 < .044:
+                    value = 1
+                break
+            layers[layer][min(31,round(31*value))].append(dot)
     yield '<clipPath id="frame"><rect x="26" y="26" width="301" height="301" rx="22"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    for i, dots in enumerate(bands):
-        t = i / 31
-        color = "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
-        yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.25+1.74*t:.2f}"/>'
+    for layer, bands in layers.items():
+        if layer != "fur":
+            cx,cy,rx,ry,slope = eyes[int(layer[-1])]
+            angle = math.degrees(math.atan(slope))
+            pivot = f"{28+cx*3} {28+(cy+.18*ry)*3}"
+            yield f'<g transform="rotate({angle} {pivot})"><g class="eye" style="transform-origin:{28+cx*3}px {28+(cy+.18*ry)*3}px"><g transform="rotate({-angle} {pivot})">'
+        for i, dots in sorted(bands.items()):
+            t = i / 31
+            color = "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
+            yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.25+1.74*t:.2f}"/>'
+        if layer != "fur":
+            yield "</g></g></g>"
     yield '</g>'
 
 
 def profile(user, stats):
     out = ["""<style>
-    @keyframes blink {0%,42%,47%,100%{transform:scaleY(1)}44%,45%{transform:scaleY(.13)}}
-    @keyframes hover {0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-    @keyframes glint {0%,100%{opacity:.22}50%{opacity:1}}
+    @keyframes blink {
+      0%,25%,30%,78%,83%,100%{transform:scaleY(1)}
+      27%,27.8%,80%,80.8%{transform:scaleY(.015)}
+    }
+    @keyframes glint {0%,100%{opacity:.25}50%{opacity:1}}
     @media (prefers-reduced-motion:no-preference){
-      .eyes{transform-origin:0px 123px;animation:blink 4s infinite}
-      .cat{animation:hover 4s ease-in-out infinite}
+      .eye{animation:blink 7.4s ease-in-out infinite}
       .spark{animation:glint 2.8s ease-in-out infinite}
-    }</style>""", *portrait(user)]
+    }</style>""", '<g id="portrait">', *portrait(user), '</g>']
     out += [label(373, 91, "HELLO, I'M", mint, 17, True),
             label(369, 154, login, white, 53, True),
             label(373, 195, " ".join((user.get("bio") or "").split())[:40], muted, 19),
             rect(373, 228, 484, 1, "#2a364d")]
     for x, (n, title) in zip([373, 561, 716], stats):
         out += [label(x, 273, f"{n:,}", mint, 26, True), label(x, 301, title, muted, 15)]
-    out += [f"""<g class="cat" fill="none" stroke="{violet}" stroke-linejoin="round" stroke-width="4">
-      <path d="M741 109L745 78L768 97Q784 94 800 97L823 78L827 109C847 175 721 175 741 109Z"/>
-      <path class="eyes" d="M763 118v10M805 118v10" stroke="{mint}" stroke-linecap="round"/>
-      <path d="M775 131q4 8 9 0q5 8 9 0M724 125l20 4M725 138l19 -3M844 125l-20 4M843 138l-19 -3" stroke-width="3"/>
-    </g>"""]
-    for i, (x,y,r) in enumerate([(718,83,10),(797,59,6),(845,164,8),(744,178,5)]):
+    out += [rect(679, 119, 178, 42, "#19383e", 21),
+            label(768, 146, "Pet the cat ↗", mint, 16, True, "middle")]
+    for i, (x,y,r) in enumerate([(732,80,10),(796,61,6),(846,95,8),(699,97,5)]):
         out.append(f'<path class="spark" style="animation-delay:-{i*.65}s" fill="{mint}" d="M{x} {y-r}l{r*.25} {r*.75} {r*.75} {r*.25} {-r*.75} {r*.25} {-r*.25} {r*.75} {-r*.25} {-r*.75} {-r*.75} {-r*.25} {r*.75} {-r*.25}Z"/>')
     return svg(900, 353, login + " | GitHub", out)
 
@@ -198,13 +224,35 @@ def main():
             label(248, 36, "↗", mint, 22)])
         target = escape(href.format(url=url, login=login), quote=True)
         buttons.append(f'<a href="{target}"><img width="31.5%" alt="{escape(title)}" src="{src(key)}"></a>')
-    readme = (f'<img width="100%" alt="{login} profile" src="{src("profile")}">\n\n'
+    best = max(days, key=lambda d: days[d][1])
+    active = sum(n>0 for _, n in days.values())
+    play = escape(cfg["play_url"])
+    readme = (f'<a href="{play}"><img width="100%" alt="{login} · Pet the cat" src="{src("profile")}"></a>\n\n'
               + '<p align="center">' + ' &nbsp; '.join(buttons) + '</p>\n\n'
-              + f'<img width="100%" alt="GitHub contributions" src="{src("activity")}">\n')
+              + f'<a href="{play}#pond"><img width="100%" alt="GitHub contributions · Catch fish" src="{src("activity")}"></a>\n'
+              + f'<details><summary>Year in review</summary>\n\n{active} active days · Busiest day: {best} ({days[best][1]} contributions) · [Go fishing]({play}#pond)\n\n</details>\n')
     Path("assets").mkdir(exist_ok=True)
     for key, data in files.items():
         Path(f"assets/{key}.svg").write_bytes(data)
     Path("README.md").write_bytes(readme.encode())
+    build_page(files["profile"].decode(), user, stats, days)
+
+
+def build_page(card, user, stats, days):
+    # Inline the generated portrait so the page can animate individual eyelids.
+    portrait_svg = card[card.index("<style>"):card.index("<text ")]
+    values = {
+        "login": escape(login), "bio": escape((user.get("bio") or "").strip()),
+        "portrait": portrait_svg, "url": escape(url),
+        "days": json.dumps([[str(d), *days[d]] for d in sorted(days)]),
+        "stats": "".join(f"<div><strong>{n:,}</strong>{title}</div>" for n,title in stats),
+        "links": "".join(f'<a href="{escape(href.format(url=url, login=login))}">{escape(title)} ↗</a>'
+                         for _,title,href in cfg["links"]),
+    }
+    page = Path("play.html").read_text(encoding="utf-8")
+    page = re.sub(r"@@(\w+)@@", lambda m: values[m[1]], page)
+    Path("_site").mkdir(exist_ok=True)
+    Path("_site/index.html").write_bytes(page.encode())
 
 
 if __name__ == "__main__":

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@login@@ · Cat pond</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#75f5d7;--ink:#edf2ff;--soft:#a4b6ce;--rim:#304057;--lake:#102339;--violet:#c4acff}
+body{margin:0;background:radial-gradient(ellipse at 22% 16%,var(--lake),transparent 58%),#090f1b;color:var(--ink);min-height:100vh;font:15px/1.5 Consolas,monospace}
+body.dusk{--mint:#ffbf91;--lake:#40223f;--violet:#ff9dca;--rim:#513856}
+.dusk #cat svg{filter:hue-rotate(187deg)}
+main{width:min(960px,92%);margin:auto;position:relative;padding:24px 0 40px}
+a,button{color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+button{font:inherit;background:none;border:0;padding:0}
+a:hover,button:hover{color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+header,nav,.row,.stats,.tools{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding-bottom:18px;border-bottom:1px solid var(--rim)}
+header a{font-weight:700;letter-spacing:.07em}
+.tools,nav{font-size:14px;color:var(--soft)}
+.tools button{padding:6px 10px;border:1px solid var(--rim);border-radius:20px}
+#hero{display:grid;grid-template-columns:40% 1fr;gap:8%;align-items:center;padding:38px 3%}
+#cat{position:relative;width:100%;display:block;cursor:grab;isolation:isolate}
+#cat:active{cursor:grabbing}
+#cat svg{display:block;width:100%;border:1px solid var(--rim);border-radius:8%;background:#0a1422;transition:transform .25s ease-out}
+#cat:hover svg{border-color:var(--mint)}
+#cat::before,#cat::after{content:"✦";position:absolute;color:var(--mint);font-size:32px;left:-3%;top:14%;z-index:2}
+#cat::after{color:var(--violet);font-size:42px;left:94%;top:67%}
+#say{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:#091220ed;border:1px solid var(--rim);padding:7px 14px;border-radius:18px;white-space:nowrap;color:var(--mint);font-size:14px}
+#cat.happy .eye{animation:none!important;transform:scaleY(.015)}
+.kicker{font-size:14px;color:var(--mint);letter-spacing:.16em;font-weight:700}
+h1{font:750 clamp(40px,6vw,72px)/1.05 system-ui;letter-spacing:-.06em;margin:12px 0}
+p{color:var(--soft);margin:6px 0 16px}
+#bio{font-size:18px}
+.stats{justify-content:start;gap:10%;padding:18px 0;margin:22px 0;border-block:1px solid var(--rim);color:var(--soft);font-size:14px}
+strong{display:block;font-size:25px;color:var(--mint)}
+nav{justify-content:start;gap:6%;flex-wrap:wrap;color:var(--ink)}
+#pond{background:linear-gradient(165deg,#16233b99,#0c1424cc);border-radius:24px;border:1px solid var(--rim);padding:24px 30px 18px;position:relative}
+h2{margin:0;font:650 26px system-ui;letter-spacing:-.03em}
+#score{color:var(--mint);font-size:16px}
+#reset{color:var(--violet);font-size:14px}
+#grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin:18px 0}
+.day{background:#23334a;border-radius:3px;position:relative;aspect-ratio:1;transition:transform .16s,background .2s}
+.day[data-level="1"]{background:#227071}
+.day[data-level="2"]{background:#31a998}
+.day[data-level="3"]{background:#51d2b0}
+.day[data-level="4"]{background:#9bf5d2}
+.day:hover,.day:focus-visible{z-index:3;transform:scale(1.5);outline:1px solid var(--mint)}
+.day.fish{background:var(--mint);box-shadow:0 0 16px var(--mint);z-index:2}
+.fish:after{content:"";background:#10283a;position:absolute;inset:10% 0;clip-path:polygon(0 50%,30% 12%,60% 18%,77% 40%,100% 10%,100% 90%,77% 60%,60% 82%,30% 88%)}
+#readout{color:var(--mint);min-height:22px}
+#bottom{font-size:13px;color:var(--soft);flex-wrap:wrap}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.pop{position:fixed;pointer-events:none;font:bold 23px monospace;color:var(--mint);z-index:10}
+@media(max-width:720px){
+ main{padding-top:14px}header a{font-size:13px}.tools{font-size:12px;gap:5px}
+ #hero{display:flex;flex-direction:column;gap:18px;text-align:center;padding:24px 0}
+ #cat{width:min(72vw,290px)}.stats,nav{justify-content:center;gap:16px;font-size:12px}
+ .stats{margin:12px 0;padding:10px 0}strong{font-size:20px}
+ #pond{padding:16px}h2{font-size:20px}#score{font-size:13px}
+ #grid{grid-template-rows:repeat(21,1fr);gap:3px}.day{min-height:14px}
+ #bottom{gap:6px}#bio{margin:6px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<header><a href="@@url@@">← @@@login@@</a><div class="tools"><button id="theme">☾ Dusk</button><button id="audio" aria-pressed="false">Sound off</button></div></header>
+<section id="hero">
+<button id="cat" aria-label="Pet the cat">
+<svg viewBox="26 26 301 301" aria-hidden="true">@@portrait@@</svg>
+<span id="say" aria-live="polite">Pet me ♡</span>
+</button>
+<div><div class="kicker">HELLO, I'M</div><h1>@@login@@</h1><p id="bio">@@bio@@</p>
+<div class="stats">@@stats@@</div>
+<nav>@@links@@</nav></div>
+</section>
+<section id="pond">
+<div class="row"><h2>Contribution pond</h2><span id="score" aria-live="polite"></span></div>
+<p id="hint">Find the glowing fish among my contributions. Catch three to feed me!</p>
+<div id="grid" role="group" aria-label="Daily contributions"></div>
+<div id="bottom" class="row"><span id="readout" aria-live="polite"></span><button id="reset">↻ Shuffle fish</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), days=@@days@@
+const cat=$("cat"),say=$("say"),grid=$("grid"),motion=matchMedia("(prefers-reduced-motion: reduce)")
+let sound,enabled=false,petTimer,pets=0,score=0
+function chime(frequency){
+ if(!enabled)return
+ const osc=sound.createOscillator(),gain=sound.createGain(),t=sound.currentTime
+ osc.frequency.value=frequency
+ gain.gain.setValueAtTime(.001,t)
+ gain.gain.exponentialRampToValueAtTime(.06,t+.025)
+ gain.gain.exponentialRampToValueAtTime(.001,t+.45)
+ osc.connect(gain).connect(sound.destination)
+ osc.start(t);osc.stop(t+.46)
+}
+$("audio").onclick=()=>{
+ sound??=new AudioContext()
+ sound.resume();enabled=!enabled
+ $("audio").textContent=enabled?"Sound on":"Sound off"
+ $("audio").setAttribute("aria-pressed",enabled)
+ chime(660)
+}
+$("theme").onclick=()=>{
+ const dusk=document.body.classList.toggle("dusk")
+ $("theme").textContent=dusk?"☼ Dawn":"☾ Dusk"
+ chime(dusk?392:523)
+}
+function burst(node,mark,n){
+ if(motion.matches)return
+ const r=node.getBoundingClientRect()
+ for(let i=0;i<n;i++){
+  const s=document.createElement("span")
+  s.className="pop";s.textContent=mark;s.setAttribute("aria-hidden","true")
+  s.style.left=r.left+r.width/2+"px";s.style.top=r.top+r.height/2+"px"
+  document.body.append(s)
+  const dx=Math.random()*180-90,dy=-45-Math.random()*115
+  s.animate([{opacity:1,transform:"scale(.6)"},{opacity:0,transform:"translate("+dx+"px,"+dy+"px) scale(1.3)"}],{duration:850+Math.random()*450,easing:"ease-out"}).onfinish=()=>s.remove()
+ }
+}
+function happy(message){
+ clearTimeout(petTimer);cat.classList.add("happy");say.textContent=message
+ petTimer=setTimeout(()=>{cat.classList.remove("happy");say.textContent="Pet me ♡"},1500)
+}
+cat.onclick=()=>{
+ happy(["purrrrr ♡","mrrp!","one more?","slow blink ♡"][pets++%4])
+ burst(cat,"♥",7);chime(440+pets%4*55)
+}
+const canvas=$("sky"),ctx=canvas.getContext("2d")
+const stars=Array.from({length:100},()=>[Math.random(),Math.random(),Math.random()])
+let pointer=[.5,.5]
+function sky(){
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ for(const [x,y,z] of stars){
+  ctx.fillStyle="rgba(170,217,255,"+(.15+.55*z)+")"
+  ctx.fillRect(x*canvas.width+(pointer[0]-.5)*24*z,y*canvas.height+(pointer[1]-.5)*24*z,1+z,1+z)
+ }
+}
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;sky()}
+addEventListener("resize",resize);resize()
+addEventListener("pointermove",e=>{
+ if(motion.matches)return
+ const x=e.clientX/innerWidth,y=e.clientY/innerHeight
+ pointer=[x,y];sky()
+ cat.querySelector("svg").style.transform="perspective(650px) rotateY("+((x-.5)*12)+"deg) rotateX("+((.5-y)*12)+"deg)"
+})
+function describe(i){
+ const [date,,n]=days[i]
+ return date+" · "+n+(n===1?" contribution":" contributions")
+}
+const cells=days.map((day,i)=>{
+ const b=document.createElement("button")
+ b.className="day";b.dataset.level=day[1]
+ b.onfocus=b.onpointerenter=()=>{$("readout").textContent=describe(i)}
+ b.onclick=()=>{
+  $("readout").textContent=describe(i)
+  if(!b.classList.contains("fish")){
+   burst(b,"·",4);chime(220+day[1]*55);return
+  }
+  b.classList.remove("fish");b.setAttribute("aria-label",describe(i))
+  score++;update();chime([523,659,784][score-1])
+  burst(b,score===3?"♥":"✦",score===3?34:8)
+  happy(score===3?"full & happy ♡":"nom nom!")
+  if(score===3){
+   $("hint").textContent="A full belly! Your catch earned a slow blink ♡"
+   $("reset").textContent="↻ Play again";burst(cat,"♥",15)
+  }
+ }
+ grid.append(b);return b
+})
+function update(){$("score").textContent=score+" / 3 fish"}
+function shuffle(){
+ score=0;update()
+ $("reset").textContent="↻ Shuffle fish"
+ $("hint").textContent="Find the glowing fish among my contributions. Catch three to feed me!"
+ $("readout").textContent=days.reduce((n,d)=>n+d[2],0)+" contributions · "+days[0][0]+" → "+days.at(-1)[0]
+ const pool=cells.filter((b,i)=>days[i][2]>0)
+ if(pool.length<3)pool.push(...cells.filter((b,i)=>!days[i][2]))
+ cells.forEach((b,i)=>{b.classList.remove("fish");b.setAttribute("aria-label",describe(i));b.tabIndex=-1})
+ for(let k=0;k<3;k++){
+  const b=pool.splice(Math.floor(Math.random()*pool.length),1)[0]
+  b.classList.add("fish");b.tabIndex=0;b.setAttribute("aria-label","Catch fish · "+b.getAttribute("aria-label"))
+ }
+}
+$("reset").onclick=shuffle;shuffle()
+</script>
+</html>
