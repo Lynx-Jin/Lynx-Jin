@@ -111,16 +111,50 @@ def motion():
     # All skin weights share one pivot and the same timeline. The planted
     # forefeet stay still while the withers carry the head through each arc.
     poses = {
-        "look": [(0,0,0,0), (16,2,-4,-3), (28,6,-10,-10),
-                 (39,5,-8,-8), (58,2,4,5), (74,-3,-3,-4),
-                 (87,-2,-2,-2), (100,0,0,0)],
+        "look": [(0,0,0,0), (10,4,-5,-5), (15,4,-5,-5),
+                 (21,-2,11,5), (26,1,-5,-2), (34,0,8,1),
+                 (54,0,6,1), (67,0,8,1), (73,2,-3,-2),
+                 (79,0,11,5), (84,-1,-3,-2), (90,0,0,0), (100,0,0,0)],
         "rub": [(0,0,1,3), (23,-6,-6,-5), (46,-3,-8,-10),
                 (67,5,-3,-2), (85,4,2,4), (100,0,1,3)]
     }
     yield """<style>
+    /* Separate the flight path from the roll to preserve angular velocity. */
+    @keyframes lift {
+      0%,21%,78%,100%{transform:translate(0,0) scale(1)}
+      21%{animation-timing-function:cubic-bezier(.18,.68,.34,1)}
+      32%{transform:translate(-31px,-63px) scale(.61)}
+      39%{transform:translate(-49px,-51px) scale(.58)}
+      53%{transform:translate(29px,-64px) scale(.58)}
+      60%{transform:translate(40px,-53px) scale(.61)}
+      68%{transform:translate(8px,-63px) scale(.68);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
+    }
+    @keyframes roll {
+      0%,30%{transform:rotate(0deg)}
+      35%{transform:rotate(-16deg);animation-timing-function:cubic-bezier(.34,0,.66,1)}
+      56%{transform:rotate(373deg)}
+      63%{transform:rotate(353deg)}
+      71%,100%{transform:rotate(360deg)}
+    }
+    @keyframes portal {
+      0%,21%,78%,100%{opacity:0;transform:scale(.33)}
+      29%,68%{opacity:1;transform:scale(1)}
+    }
+    @keyframes drift {
+      0%{opacity:0;transform:translateY(15px) scale(.3)}
+      40%{opacity:1}100%{opacity:0;transform:translateY(-32px) scale(1.25)}
+    }
+    @keyframes stream {to{stroke-dashoffset:-60}}
+    @keyframes brighten{
+      0%,21%,78%,100%{opacity:0}
+      31%,68%{opacity:1}
+    }
+    .aura{opacity:0}
+    .lift,.roll{transform-origin:182px 175px}
+    .magic{opacity:0;transform-origin:144px 218px}
     @keyframes blink {
-      0%,34%,40%,72%,79%,100%{transform:scaleY(1)}
-      36%,37%,75%,76%{transform:scaleY(.02)}
+      0%,15%,22%,73%,82%,100%{transform:scaleY(1)}
+      18%,19%,77%,79%{transform:scaleY(.02)}
     }
     @keyframes breeze{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(14deg)}}
     @keyframes twitch{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-6deg)}}
@@ -146,6 +180,12 @@ def motion():
                        f'rotate({deg*w:.2f}deg)}}')
             yield '}'
     yield """@media(prefers-reduced-motion:no-preference){
+      .aura{animation:brighten 8s ease-in-out infinite}
+      .lift{animation:lift 8s ease-in-out infinite}
+      .roll{animation:roll 8s ease-in-out infinite}
+      .magic{animation:portal 8s ease-in-out infinite}
+      .dust{animation:drift 1.5s ease-out infinite}
+      .orbit{animation:stream 1.4s linear infinite}
       .lock{animation:breeze 2.35s ease-in-out infinite}
       .whiskers{animation:twitch 2.1s ease-in-out infinite}
       .eye{animation:blink 8s ease-in-out infinite}
@@ -192,6 +232,15 @@ def portrait(user):
                (60,79),(58,86),(61,96),(65,100),(0,100)]
     if eyes:
         ImageDraw.Draw(silhouette).polygon(outline, fill=1)
+    # The head includes both cheeks and ears. Reconstruct the hidden shoulder
+    # underneath it so it can lift off without leaving a head-shaped hole.
+    head = Image.new("1", im.size)
+    if eyes:
+        ImageDraw.Draw(head).polygon([
+            (16,45),(22,35),(32,29),(32,16),(79,16),(86,42),(86,67),
+            (74,71),(64,74),(56,77),(47,77),(37,74),(28,68),(21,61),
+            (17,56),(15,51)
+        ], fill=1)
     perimeter = silhouette.convert("L").filter(ImageFilter.MaxFilter(13))
     layers = defaultdict(lambda: defaultdict(list))
     for y in range(100):
@@ -215,6 +264,19 @@ def portrait(user):
             # The face, chin, eye highlights and whisker roots travel as one.
             k = min(24,max(0,round((99-y+.34*(x-56))*.96))) if eyes else 0
             layer = k
+            if eyes and x<23 and not head.getpixel(point):
+                shoulder = 56+.013*(x-23)**2
+                if y < shoulder:
+                    continue
+                if y < shoulder+2:
+                    value = .44+.075*math.sin(x*1.5)
+            if head.getpixel(point):
+                layer = 25
+                top = 56 + .010*(x-23)**2
+                if y >= top and x <= 60:
+                    coat = .22+.08*math.sin(x*.7+y*.35)+.035*math.sin(x*1.55-y)
+                    coat += .24*math.exp(-(y-top)/2.3)
+                    layers[k][round(31*coat)].append(dot)
             for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
                 u,v = (x-cx)/rx,(y-cy-slope*(x-cx))/ry
                 if u*u+v*v>1.22:
@@ -222,7 +284,7 @@ def portrait(user):
                 seam = .28-.48*u*u
                 coat = soft.getpixel((x,round(cy-ry-2)))/220
                 lid = .03 if abs(v-seam)<.17 else coat+(.21 if .17<v-seam<.48 else 0)
-                layers[24][round(31*lid)].append(dot)
+                layers[25][round(31*lid)].append(dot)
                 layer = f"eye{n}"
                 value = .04+(.26+.16*v)*max(0,(u*u+v*v-.36)*1.55)+.24*value
                 if n==0 and (u+.23)**2+(v+.37)**2<.044:
@@ -241,24 +303,26 @@ def portrait(user):
     # Use the very same moving paths to back the dots. A fixed cutout would
     # leave a dark sliver along the shoulder when the cat looks up.
     yield '<defs>'
-    for k in range(25):
+    for k in range(26):
         for i,dots in sorted(layers[k].items()):
             yield f'<path id="coat{k}_{i}" d="{"".join(dots)}"/>'
     yield '</defs>'
-    for under in [True,False]:
-        yield '<g class="base">' if under else '<g class="dots">'
-        for k in range(25):
-            if k:
-                yield joint(k)
-            for i in sorted(layers[k]):
-                t = i/31
-                color = "#0c1524" if under else "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
-                width = 4.9 if under else 1.54+1.46*t
-                yield f'<use href="#coat{k}_{i}" stroke="{color}" stroke-width="{width:.2f}"/>'
-            if k:
-                yield '</g>'
+    yield from coat_layers(layers, range(25))
+    if eyes:
+        yield from stardust()
+        yield '<g class="lift">'
+        yield '<radialGradient id="halo"><stop stop-color="#72fbdb" stop-opacity=".94"/><stop offset="1" stop-color="#73fcea" stop-opacity="0"/></radialGradient>'
+        yield '<circle class="aura" cx="182" cy="175" r="135" fill="url(#halo)"/>'
+        yield '<g class="roll">'
+        yield joint(24)
+        yield from coat_layers(layers, [25])
+        # A wider highlight at small airborne sizes keeps the dot texture legible.
+        yield '<g class="aura">'
+        for i in sorted(layers[25]):
+            t = i/31
+            color = "#{:02x}{:02x}{:02x}".format(int(24+167*t),int(40+215*t),int(66+182*t))
+            yield f'<use href="#coat25_{i}" stroke="{color}" stroke-width="{2.95+1.25*t:.2f}"/>'
         yield '</g>'
-    yield joint(24)
     for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
         angle = math.degrees(math.atan(slope))
         x,y = 28+cx*3,28+(cy+.18*ry)*3
@@ -267,10 +331,39 @@ def portrait(user):
         yield "</g></g></g>"
     if eyes:
         yield from wisps()
-    yield '</g>'
+        yield '</g></g></g>'
     if eyes:
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
     yield '</g></g>'
+
+
+def coat_layers(layers, indices):
+    for under in [True,False]:
+        yield '<g class="base">' if under else '<g class="dots">'
+        for k in indices:
+            if 0 < k < 25:
+                yield joint(k)
+            for i in sorted(layers[k]):
+                t = i/31
+                color = "#0c1524" if under else "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
+                width = 4.9 if under else 1.54+1.46*t
+                yield f'<use href="#coat{k}_{i}" stroke="{color}" stroke-width="{width:.2f}"/>'
+            if 0 < k < 25:
+                yield '</g>'
+        yield '</g>'
+
+
+def stardust():
+    yield '<g class="magic">'
+    yield '<ellipse cx="144" cy="218" rx="60" ry="10" fill="#152c40" stroke="#72ebd1" stroke-width="2"/>'
+    yield '<ellipse class="orbit" cx="144" cy="218" rx="73" ry="16" fill="none" stroke="#c1acff" stroke-width="2.5" stroke-dasharray="14 6"/>'
+    for i,(x,y) in enumerate([(78,179),(116,200),(141,198),(177,202),(212,188),
+                              (242,172),(63,112),(267,91),(281,149),(92,74)]):
+        r = 5+i%5
+        color = [mint,"#fdd481",violet][i%3]
+        yield (f'<g transform="translate({x} {y})"><path class="dust" fill="{color}" '
+               f'style="animation-delay:-{i*.37:.2f}s" d="M0 {-r}L2 -2 {r} 0 2 2 0 {r} -2 2 {-r} 0 -2 -2Z"/></g>')
+    yield '</g>'
 
 
 def profile(user):
