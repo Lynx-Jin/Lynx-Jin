@@ -5296,7 +5296,7 @@
 <text x="500" y="164" font-size="17" fill="#e3ebf9" font-weight="400" text-anchor="start">1,009 days on GitHub</text>
 <text x="366" y="193" font-size="17" fill="#b49aff" font-weight="700" text-anchor="start">Languages</text>
 <text x="474" y="193" font-size="17" fill="#94a5c0" font-weight="400" text-anchor="start">:</text>
-<text x="500" y="193" font-size="17" fill="#e3ebf9" font-weight="400" text-anchor="start">Jupyter Notebook / Python / TeX</text>
+<text x="500" y="193" font-size="17" fill="#e3ebf9" font-weight="400" text-anchor="start">Python / Jupyter Notebook / TeX</text>
 <text x="366" y="222" font-size="17" fill="#b49aff" font-weight="700" text-anchor="start">Focus</text>
 <text x="474" y="222" font-size="17" fill="#94a5c0" font-weight="400" text-anchor="start">:</text>
 <text x="500" y="222" font-size="17" fill="#e3ebf9" font-weight="400" text-anchor="start">Federated Learning</text>
