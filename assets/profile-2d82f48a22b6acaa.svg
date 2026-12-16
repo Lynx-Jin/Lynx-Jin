@@ -981,8 +981,8 @@
 <circle cx="295" cy="58" r="0.28" fill="#dce9ff" opacity=".67"/>
 <circle cx="311" cy="24" r="0.46" fill="#dce9ff" opacity=".67"/>
 <circle cx="349" cy="16" r="0.65" fill="#dce9ff" opacity=".67"/>
-<use href="#spark" x="131" y="232" fill="#ffda95" class="star" style="animation-delay:-2.71s"/>
-<use href="#spark" x="154" y="290" fill="#ffda95" class="star" style="animation-delay:-0.03s"/>
+<circle cx="324" cy="29" r="0.67" fill="#dce9ff" opacity=".67"/>
+<circle cx="347" cy="58" r="0.25" fill="#dce9ff" opacity=".67"/>
 <use href="#spark" x="308" y="294" fill="#ffda95" class="star" style="animation-delay:-1.54s"/>
 <use href="#spark" x="133" y="207" fill="#ffda95" class="star" style="animation-delay:-1.90s"/>
 <use href="#spark" x="191" y="239" fill="#ffda95" class="star" style="animation-delay:-2.65s"/>
@@ -991,6 +991,8 @@
 <use href="#spark" x="375" y="211" fill="#ffda95" class="star" style="animation-delay:-1.70s"/>
 <use href="#spark" x="112" y="213" fill="#ffda95" class="star" style="animation-delay:-2.86s"/>
 <use href="#spark" x="53" y="246" fill="#ffda95" class="star" style="animation-delay:-0.61s"/>
+<use href="#spark" x="174" y="249" fill="#ffda95" class="star" style="animation-delay:-0.87s"/>
+<use href="#spark" x="308" y="273" fill="#ffda95" class="star" style="animation-delay:-1.20s"/>
 <g class="meteor"><path d="M330 22l69 -22 -68 24Z" fill="#a3ecff" opacity=".55"/><use href="#spark" x="330" y="22" fill="white"/></g>
 <g transform="translate(-61 0)"><g class="breath"><g class="torso">
 <defs>
