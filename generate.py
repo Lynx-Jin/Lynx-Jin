@@ -261,9 +261,11 @@ def motion():
         # Fly above the contribution heading and turn in the open right corner.
         (33, 507, 41, 36),
         (43, 727, 34, 9),
-        (49, 898, 67, 32),
-        (55, 992, 94, 17),
-        (60, 957, 61, -20),
+        (49, 1010, 41, 32),
+        (52, 1049, 64, 17),
+        (55, 1023, 38, -24),
+        (57, 1044, 53, 19),
+        (60, 973, 46, -20),
         (66, 801, 34, -24),
         (76, 514, 45, -37),
         (81, 449, 134, -20),
@@ -458,19 +460,30 @@ def portrait(raw, eyes, stats):
     if eyes:
         parts.update(body=shoulders(sharp), paw=forepaw())
     art = sprites(parts)
-    yield from motion()
-    yield '<g id="portrait">'
+    return "\n".join(scenery(stats, art["campus"])), "\n".join(cat_layers(art, eyes, iris))
+
+
+def scenery(stats, backdrop):
     yield '<clipPath id="frame"><rect x="-80" y="12" width="538" height="314" rx="12"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    yield from campus(stats, art["campus"])
-    yield '<g transform="translate(-61 0)"><g class="breath"><g class="torso">'
+    yield from campus(stats, backdrop)
+    yield '</g>'
+
+
+def cat_layers(art, eyes, iris):
+    # The head travels in banner coordinates. Apply the shared body motion
+    # inside its flight transform so breathing never displaces the landing.
+    yield '<g id="portrait" transform="translate(-61 0)" stroke-linecap="round">'
+    follow = '<g class="breath"><g class="torso">'
     if eyes:
+        yield follow
         yield f'<g class="chest">{art["body"]}</g>'
         yield from stardust()
-        yield '<g class="lift">'
+        yield '</g></g><g class="lift">'
         yield '<radialGradient id="halo"><stop stop-color="#72fbdb" stop-opacity=".94"/><stop offset="1" stop-color="#73fcea" stop-opacity="0"/></radialGradient>'
         yield '<circle class="aura" cx="182" cy="175" r="135" fill="url(#halo)"/>'
         yield '<g class="roll">'
+        yield follow
         yield '<g class="joint">'
     yield art["face"]
     for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
@@ -481,12 +494,12 @@ def portrait(raw, eyes, stats):
         yield "</g></g></g>"
     if eyes:
         yield from wisps()
-        yield '</g></g></g>'
-    if eyes:
+        yield '</g></g></g></g></g>'
+        yield follow
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
         yield f'<g class="paw"><g class="wrist">{art["paw"]}</g></g>'
-    yield '</g></g>'
-    yield '</g></g></g>'
+        yield '</g></g>'
+    yield '</g>'
 
 
 def stardust():
@@ -502,19 +515,23 @@ def stardust():
     yield '</g>'
 
 
-def profile(scene, flight, days):
+def profile(scene, cat, flight, days):
     total = sum(count for _, count in days.values())
+    cells = calendar_cells(days)
     content = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="628" '
         'viewBox="0 0 1100 314" font-family="Consolas, DejaVu Sans Mono, monospace">',
         f'<title>Cat at the BUPT gate · {total:,} GitHub contributions</title>',
+        '<clipPath id="banner"><rect width="1100" height="314" rx="12"/></clipPath>',
+        '<g clip-path="url(#banner)">',
         rect(0, 0, 1100, 314, bg, 12),
         '<g transform="translate(80 -12)">', scene, '</g>',
         f'<linearGradient id="dusk"><stop stop-color="{bg}" stop-opacity="0"/>'
         f'<stop offset=".95" stop-color="{bg}"/></linearGradient>',
         rect(412, 0, 128, 314, "url(#dusk)"),
-        *heatmap(days, total),
-        '<g transform="translate(80 -12)">', flight, '</g>',
+        *heatmap(days, total, cells),
+        *(visit(days, cells) if flight else []),
+        '<g transform="translate(80 -12)">', cat, flight, '</g></g>',
         '</svg>\n',
     ]
     return "\n".join(content).encode()
@@ -545,7 +562,7 @@ def wisps():
     yield "</g>"
 
 
-def heatmap(days, total):
+def calendar_cells(days):
     start, end = min(days), max(days)
     offset = (start.weekday()+1) % 7
 
@@ -555,6 +572,78 @@ def heatmap(days, total):
     # Fit even a partial first or last week without stretching the cells.
     step = 492 / (week(end)+1)
     side = round(step*.81, 2)
+    return {d: (round(574 + week(d)*step, 2), 143 + (d.weekday()+1)%7 * 11, side)
+            for d in sorted(days)}
+
+
+def visit(days, cells):
+    # Reserve the clear space to the right of the heading for the two nods.
+    # If recent weeks are empty, visit today without inventing any activity.
+    target = max((d for d, (_, n) in days.items() if n and cells[d][0] >= 920),
+                 default=max(days))
+    x, y, side = cells[target]
+    cx, cy = x + side/2, y + side/2
+    poses = [
+        # time (%), head centre in the banner, rotation, scale
+        (35,201,163,0,1), (38,166,109,-20,.79),
+        (41,334,81,182,.56), (43,480,35,341,.30),
+        (45,621,26,359,.23), (47,770,27,368,.24),
+        (50,cx-74,67,354,.52), (52.5,cx-30,87,392,.52),
+        (54.6,cx-48,61,356,.52), (56.5,cx-26,85,392,.52),
+        (58.5,cx-85,60,362,.48), (61,725,27,348,.24),
+        (62.5,532,27,352,.25), (64.5,301,84,374,.65),
+        (66,201,163,360,1),
+    ]
+    yield '<style>@keyframes visit{'
+    # (201,163) is the rest position of the pivot (182,175) in the banner.
+    for pct, px, py, angle, scale in smooth(poses):
+        yield (f'{pct}%{{transform:translate({px-201:.2f}px,{py-163:.2f}px) '
+               f'rotate({angle}deg) scale({scale})}}')
+    yield """
+    0%{transform:translate(0,0) rotate(0deg) scale(1)}
+    100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+    .ping,.echo,.drop,.ripple{opacity:0}
+    @keyframes ping{
+      0%,53.3%,59%,100%{opacity:0;transform:scale(.25)}
+      53.5%{opacity:1;transform:scale(.55)}
+      56.5%{opacity:0;transform:scale(2.7)}
+    }
+    @keyframes drop{
+      0%,52.5%,55%,100%{opacity:0;transform:translateY(var(--rise))}
+      52.6%{opacity:1;transform:translateY(var(--rise))}
+      53.5%{opacity:1;transform:translateY(0)}
+      54.2%{opacity:0;transform:translateY(0)}
+    }
+    @keyframes ripple{
+      0%,53.5%,100%{opacity:0;transform:scale(.8)}
+      54.1%{opacity:1;transform:scale(1.5)}
+      56.5%{opacity:0;transform:scale(1)}
+    }
+    @media(prefers-reduced-motion:no-preference){
+      .lift{animation:visit 18s linear infinite}
+      .roll{animation:none}
+      .ping,.echo{animation:ping 18s ease-out infinite}
+      .echo{animation-delay:.72s}
+      .drop{animation:drop 18s ease-in infinite}
+      .ripple{animation:ripple 18s ease-out infinite}
+    }</style>"""
+    yield f'<g transform="translate({cx:.2f} {cy:.2f})">'
+    for cls, color in [('ping', mint), ('echo', '#ffc57b')]:
+        yield f'<circle class="{cls}" r="10" fill="none" stroke="{color}" stroke-width="1.4"/>'
+    for delay in (0, .72):
+        yield (f'<g class="drop" style="--rise:{142-cy:.2f}px;animation-delay:{delay}s">'
+               '<use href="#spark" fill="#fff4be" transform="scale(1.6)"/></g>')
+    yield '</g>'
+    for d, (left, top, size) in cells.items():
+        if days[d][1]:
+            delay = (x-left)/420
+            yield (f'<g transform="translate({left+size/2:.2f} {top+size/2:.2f})">'
+                   f'<rect class="ripple" style="animation-delay:{delay:.3f}s" '
+                   f'x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="{mint}"/></g>')
+
+
+def heatmap(days, total, cells):
+    start, end = min(days), max(days)
     yield """<style>
     @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.67}}
     @media (prefers-reduced-motion:no-preference){.active{animation:wave 6s ease-in-out infinite}}
@@ -568,11 +657,10 @@ def heatmap(days, total):
         yield label(530, 163+i*22, name, muted, 15)
     last_label = 0
     for d, (level, count) in sorted(days.items()):
-        x = round(574 + week(d)*step, 2)
+        x, y, side = cells[d]
         if d.day == 1 and last_label+60 <= x <= 1036:
             yield label(x, 125, calendar.month_abbr[d.month], muted, 15)
             last_label = x
-        y = 143 + (d.weekday()+1)%7 * 11
         motion = f' class="active" style="animation-delay:{(x-1066)/110:.2f}s"' if level else ""
         cell = rect(x, y, side, side, cfg["levels"][level], 2)
         yield f'<g{motion}><title>{d}: {count}</title>{cell}</g>'
@@ -588,16 +676,17 @@ def main():
     p = cfg["portrait"]
     raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
     eyes = p["eyes"] if sha256(raw).hexdigest() == p["eye_photo"] else []
-    scene = "\n".join(part.rstrip() for part in portrait(raw, eyes, stats))
+    backdrop, cat = portrait(raw, eyes, stats)
+    scene = "\n".join(part.rstrip() for part in motion()) + backdrop
     flight = ""
     if eyes:
         flight = ('<g transform="translate(-61 0)" stroke-linecap="round">'
                   + "".join(butterfly()) + "</g>")
-    data = profile(scene, flight, days)
+    data = profile(scene, cat, flight, days)
     src = publish_profile(data)
     alt = "点阵猫在北京邮电大学校门前扑蝶与 GitHub 贡献热力图"
     Path("README.md").write_bytes(f'<img width="100%" alt="{alt}" src="{src}">\n'.encode())
-    build_page(scene + flight, days)
+    build_page(scene + '<g clip-path="url(#frame)">' + cat + flight + '</g>', days)
 
 
 def publish_profile(data):
