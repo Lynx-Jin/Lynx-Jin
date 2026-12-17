@@ -101,13 +101,6 @@ def label(x, y, value, color=white, size=17, bold=False, anchor="start"):
             f'font-weight="{weight}" text-anchor="{anchor}">{escape(str(value))}</text>')
 
 
-def svg(w, h, title, content):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-            f'viewBox="0 0 {w} {h}" font-family="Consolas, DejaVu Sans Mono, monospace">'
-            f'<title>{escape(title)}</title>{rect(0, 0, w, h, bg, 15)}\n'
-            + "\n".join(content) + "\n</svg>\n").encode()
-
-
 def smooth(poses):
     # Cubic Hermite interpolation keeps velocity through passing poses, while
     # leaving deliberate changes of direction and hold poses stationary.
@@ -265,8 +258,15 @@ def motion():
         (21, 383, 171, 39),
         (24, 320, 224, -25),
         (27, 433, 130, 28),
-        (34, 563, 52, 45),
-        (75, 558, 215, -35),
+        # Fly above the contribution heading and turn in the open right corner.
+        (33, 507, 41, 36),
+        (43, 727, 34, 9),
+        (49, 898, 67, 32),
+        (55, 992, 94, 17),
+        (60, 957, 61, -20),
+        (66, 801, 34, -24),
+        (76, 514, 45, -37),
+        (81, 449, 134, -20),
         (86, 364, 209, 17),
         (92, 303, 236, -15),
         (96, 279, 232, 0),
@@ -404,14 +404,12 @@ def stipple(bands):
         yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.27+1.68*t:.2f}"/>'
 
 
-def portrait(user,stats):
+def portrait(raw, eyes, stats):
     p = cfg["portrait"]
-    raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
     im = ImageOps.fit(Image.open(BytesIO(raw)).convert("L"), (100, 100))
     soft = im.filter(ImageFilter.GaussianBlur(p["background_blur"]))
     sharp = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=135, threshold=2))
     detail = ImageChops.difference(im, soft).filter(ImageFilter.GaussianBlur(2))
-    eyes = p["eyes"] if sha256(raw).hexdigest() == p["eye_photo"] else []
     silhouette = Image.new("1", im.size)
     outline = [(0,67),(7,57),(12,47),(17,42),(22,38),(26,32),(31,32),
                (33,22),(39,24),(43,21),(54,21),(62,19),(75,20),(72,26),
@@ -488,10 +486,7 @@ def portrait(user,stats):
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
         yield f'<g class="paw"><g class="wrist">{art["paw"]}</g></g>'
     yield '</g></g>'
-    if eyes:
-        yield from butterfly()
-    yield '</g>'
-    yield '</g></g>'
+    yield '</g></g></g>'
 
 
 def stardust():
@@ -507,10 +502,22 @@ def stardust():
     yield '</g>'
 
 
-def profile(user,stats):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="1076" height="628" '
-            'viewBox="-80 12 538 314"><title>Cat at the BUPT gate</title>\n'
-            + "\n".join(part.rstrip() for part in portrait(user,stats))+'\n</svg>\n').encode()
+def profile(scene, flight, days):
+    total = sum(count for _, count in days.values())
+    content = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="628" '
+        'viewBox="0 0 1100 314" font-family="Consolas, DejaVu Sans Mono, monospace">',
+        f'<title>Cat at the BUPT gate · {total:,} GitHub contributions</title>',
+        rect(0, 0, 1100, 314, bg, 12),
+        '<g transform="translate(80 -12)">', scene, '</g>',
+        f'<linearGradient id="dusk"><stop stop-color="{bg}" stop-opacity="0"/>'
+        f'<stop offset=".95" stop-color="{bg}"/></linearGradient>',
+        rect(412, 0, 128, 314, "url(#dusk)"),
+        *heatmap(days, total),
+        '<g transform="translate(80 -12)">', flight, '</g>',
+        '</svg>\n',
+    ]
+    return "\n".join(content).encode()
 
 
 def wisps():
@@ -538,69 +545,88 @@ def wisps():
     yield "</g>"
 
 
-def heatmap(days):
-    start = min(days)
+def heatmap(days, total):
+    start, end = min(days), max(days)
     offset = (start.weekday()+1) % 7
-    def pos(d):
-        return 63 + ((d-start).days + offset)//7 * 15
-    total = sum(n for _, n in days.values())
-    out = ["""<style>
-    @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.5}}
+
+    def week(day):
+        return ((day-start).days + offset)//7
+
+    # Fit even a partial first or last week without stretching the cells.
+    step = 492 / (week(end)+1)
+    side = round(step*.81, 2)
+    yield """<style>
+    @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.67}}
     @media (prefers-reduced-motion:no-preference){.active{animation:wave 6s ease-in-out infinite}}
-    </style>""", label(27, 35, "Contributions", white, 18, True),
-           label(870, 35, f"{total:,} in the last year", mint, 16, anchor="end")]
+    </style>"""
+    title = "contribution" if total == 1 else "contributions"
+    yield (f'<text x="530" y="85" font-weight="700" fill="{mint}" font-size="42">{total:,}'
+           f'<tspan dx="14" fill="{white}" font-size="26">{title}</tspan></text>')
+    yield '<use href="#spark" x="1035" y="54" fill="#8cebd9" class="star"/>'
+    yield '<use href="#spark" x="970" y="80" fill="#b49aff" class="star" style="animation-delay:-1.7s"/>'
     for i, name in enumerate(["Mon", "Wed", "Fri"]):
-        out.append(label(24, 104+i*30, name, muted, 12))
+        yield label(530, 163+i*22, name, muted, 15)
+    last_label = 0
     for d, (level, count) in sorted(days.items()):
-        x = pos(d)
-        if d.day == 1 and x < 836:
-            out.append(label(x, 67, calendar.month_abbr[d.month], muted, 13))
-        y = 78 + (d.weekday()+1)%7 * 15
-        motion = f' class="active" style="animation-delay:{(x-855)/180:.2f}s"' if level else ""
-        out.append(f'<g{motion}><title>{d}: {count}</title>{rect(x, y, 12, 12, cfg["levels"][level], 3)}</g>')
-    out.extend([label(63, 211, f"{start}  /  {max(days)}", muted, 13),
-                label(690, 211, "Less", muted, 13), label(826, 211, "More", muted, 13)])
+        x = round(574 + week(d)*step, 2)
+        if d.day == 1 and last_label+60 <= x <= 1036:
+            yield label(x, 125, calendar.month_abbr[d.month], muted, 15)
+            last_label = x
+        y = 143 + (d.weekday()+1)%7 * 11
+        motion = f' class="active" style="animation-delay:{(x-1066)/110:.2f}s"' if level else ""
+        cell = rect(x, y, side, side, cfg["levels"][level], 2)
+        yield f'<g{motion}><title>{d}: {count}</title>{cell}</g>'
+    yield label(530, 259, f"{start:%d %b %Y} – {end:%d %b %Y}", muted, 15)
+    yield label(887, 259, "Less", muted, 15)
+    yield label(1066, 259, "More", muted, 15, anchor="end")
     for i, color in enumerate(cfg["levels"]):
-        out.append(rect(732+i*17, 200, 12, 12, color, 3))
-    return svg(900, 233, f"{total} contributions", out)
+        yield rect(937+i*16, 248, 11, 11, color, 3)
 
 
 def main():
     user, stats, days = live()
-    files = {"profile": profile(user,stats), "activity": heatmap(days)}
+    p = cfg["portrait"]
+    raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
+    eyes = p["eyes"] if sha256(raw).hexdigest() == p["eye_photo"] else []
+    scene = "\n".join(part.rstrip() for part in portrait(raw, eyes, stats))
+    flight = ""
+    if eyes:
+        flight = ('<g transform="translate(-61 0)" stroke-linecap="round">'
+                  + "".join(butterfly()) + "</g>")
+    data = profile(scene, flight, days)
+    src = publish_profile(data)
+    alt = "点阵猫在北京邮电大学校门前扑蝶与 GitHub 贡献热力图"
+    Path("README.md").write_bytes(f'<img width="100%" alt="{alt}" src="{src}">\n'.encode())
+    build_page(scene + flight, days)
 
+
+def publish_profile(data):
+    name = "profile"
     # Raw GitHub can cache the branch path independently of its query string.
     # Keep a previous snapshot while cached profile HTML still points to it.
     assets = Path("assets")
     assets.mkdir(exist_ok=True)
-    def image(name, alt):
-        data = files[name]
-        digest = sha256(data).hexdigest()[:16]
-        stable = assets / f"{name}.svg"
-        snapshot = assets / f"{name}-{digest}.svg"
-        if stable.exists() and stable.read_bytes() != data:
-            old = stable.read_bytes()
-            previous = assets / f"{name}-{sha256(old).hexdigest()[:16]}.svg"
-            previous.write_bytes(old)
-            for path in assets.glob(f"{name}-*.svg"):
-                if path not in (previous, snapshot) and not path.is_symlink():
-                    # Only retire unmodified, generator-owned snapshots.
-                    actual = sha256(path.read_bytes()).hexdigest()[:16]
-                    if path.name == f"{name}-{actual}.svg":
-                        path.unlink()
-        stable.write_bytes(data)
-        snapshot.write_bytes(data)
-        src = f"https://raw.githubusercontent.com/{login}/{login}/refs/heads/main/{snapshot.as_posix()}?v={digest}"
-        return f'<img width="100%" alt="{alt}" src="{src}">'
-
-    readme = image("profile","点阵猫在北京邮电大学校门前扑蝶") + "\n\n" + image("activity","GitHub contributions") + "\n"
-    Path("README.md").write_bytes(readme.encode())
-    build_page(files["profile"].decode(), days)
+    digest = sha256(data).hexdigest()[:16]
+    stable = assets / f"{name}.svg"
+    snapshot = assets / f"{name}-{digest}.svg"
+    if stable.exists() and stable.read_bytes() != data:
+        old = stable.read_bytes()
+        previous = assets / f"{name}-{sha256(old).hexdigest()[:16]}.svg"
+        previous.write_bytes(old)
+        for path in assets.glob(f"{name}-*.svg"):
+            if path not in (previous, snapshot) and not path.is_symlink():
+                # Only retire unmodified, generator-owned snapshots.
+                actual = sha256(path.read_bytes()).hexdigest()[:16]
+                if path.name == f"{name}-{actual}.svg":
+                    path.unlink()
+    stable.write_bytes(data)
+    snapshot.write_bytes(data)
+    src = f"https://raw.githubusercontent.com/{login}/{login}/refs/heads/main/{snapshot.as_posix()}?v={digest}"
+    return src
 
 
-def build_page(card, days):
-    # Inline the generated portrait so the page can animate individual eyelids.
-    portrait_svg = card[card.index("<style>"):card.index("</svg>")]
+def build_page(portrait_svg, days):
+    # The playground already renders an interactive copy of the calendar.
     values = {
         "login": escape(login), "portrait": portrait_svg, "url": escape(url),
         "days": json.dumps([[str(d), *days[d]] for d in sorted(days)]),
