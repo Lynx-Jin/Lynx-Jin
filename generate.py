@@ -1,5 +1,5 @@
 import calendar
-from base64 import b64encode
+import subprocess
 import math
 import random
 from collections import defaultdict
@@ -108,8 +108,40 @@ def svg(w, h, title, content):
             + "\n".join(content) + "\n</svg>\n").encode()
 
 
+def smooth(poses):
+    # Cubic Hermite interpolation keeps velocity through passing poses, while
+    # leaving deliberate changes of direction and hold poses stationary.
+    def slope(i, dim):
+        if i == 0 or i == len(poses)-1:
+            return 0
+        a,b,c = poses[i-1:i+2]
+        left = (b[dim]-a[dim])/(b[0]-a[0])
+        right = (c[dim]-b[dim])/(c[0]-b[0])
+        return 2*left*right/(left+right) if left*right>0 else 0
+
+    for i,(a,b) in enumerate(zip(poses, poses[1:])):
+        span = b[0]-a[0]
+        steps = min(14, math.ceil(span*2))
+        for j in range(steps):
+            u = j/steps
+            row = [round(a[0]+span*u,3)]
+            for dim in range(1,len(a)):
+                value = (a[dim]+(b[dim]-a[dim])*u*u*(3-2*u)
+                         +span*u*(1-u)*((1-u)*slope(i,dim)-u*slope(i+1,dim)))
+                row.append(round(value,3))
+            yield row
+    yield poses[-1]
+
+
+def trajectory(name, poses):
+    yield f'@keyframes {name}{{'
+    for pct,x,y,deg in smooth(poses):
+        yield f'{pct}%{{transform:translate({x}px,{y}px) rotate({deg}deg)}}'
+    yield '}'
+
+
 def motion():
-    # All body sections share the action beats. Weight falls off toward the ground.
+    # Keep the neck, chest and shoulder movement on the same timeline.
     frames = [
         (0,0,0,0),(4,4,-6,-6),(9,7,-11,-12),(13,10,0,1),
         (16,-5,8,6),(18,9,-7,-8),(20,4,-2,-3),(23,-3,7,6),
@@ -198,21 +230,6 @@ def motion():
       76%{opacity:.85;transform:translate(275px,54px) scale(1.18)}
       79%{opacity:0;transform:translate(278px,44px) scale(1.25)}
     }
-    @keyframes chase{
-      0%,100%{transform:translate(341px,182px) rotate(10deg)}
-      6%{transform:translate(290px,161px) rotate(-14deg)}
-      9%{transform:translate(291px,91px) rotate(23deg)}
-      14%{transform:translate(287px,194px) rotate(-17deg)}
-      18%{transform:translate(304px,171px) rotate(4deg)}
-      21%{transform:translate(383px,171px) rotate(39deg)}
-      24%{transform:translate(320px,224px) rotate(-25deg)}
-      27%{transform:translate(433px,130px) rotate(28deg)}
-      34%{transform:translate(563px,52px) rotate(45deg)}
-      75%{transform:translate(558px,215px) rotate(-35deg)}
-      86%{transform:translate(364px,209px) rotate(17deg)}
-      92%{transform:translate(303px,236px) rotate(-15deg)}
-      96%{transform:translate(279px,232px) rotate(0deg)}
-    }
     @keyframes flap {0%,100%{transform:scaleX(1)}50%{transform:scaleX(.24)}}
     @keyframes bat {
       0%,13%,30%,100%{transform:rotate(73deg);opacity:0}
@@ -234,21 +251,37 @@ def motion():
       0%,28%{opacity:0;transform:translate(0,0)}
       29%{opacity:1}34%,100%{opacity:0;transform:translate(-182px,86px)}
     }
-    @media(max-width:480px){.dots use{stroke-width:2.85}}
+    .chest{transform-origin:120px 325px}
     """
-    for k in range(1,25):
-        t = k/24
-        w = t*t*(3-2*t)
-        yield f'@keyframes look{k}{{'
-        for pct,dx,dy,deg in frames:
-            yield (f'{pct}%{{transform:translate({dx*w:.2f}px,{dy*w:.2f}px) '
-                   f'rotate({deg*w:.2f}deg)}}')
-        yield '}'
+    # A continuous shear around the planted chest couples the ribcage to the neck.
+    # The browser interpolates the transforms at its own refresh rate.
+    yield from trajectory("look", frames)
+    yield from trajectory("chase", [
+        (0, 341, 182, 10),
+        (6, 290, 161, -14),
+        (9, 291, 91, 23),
+        (14, 287, 194, -17),
+        (18, 304, 171, 4),
+        (21, 383, 171, 39),
+        (24, 320, 224, -25),
+        (27, 433, 130, 28),
+        (34, 563, 52, 45),
+        (75, 558, 215, -35),
+        (86, 364, 209, 17),
+        (92, 303, 236, -15),
+        (96, 279, 232, 0),
+        (100, 341, 182, 10),
+    ])
+    yield '@keyframes follow{'
+    for pct,dx,dy,deg in smooth(frames):
+        yield f'{pct}%{{transform:skewX({-.35*dx-.12*deg:.2f}deg) scaleY({1-dy/170:.3f})}}'
+    yield '}'
     yield '@media(prefers-reduced-motion:no-preference){'
     for part,key in [('lift','lift'),('roll','roll'),('magic','portal'),('aura','brighten'),
                      ('eye','blink'),('torso','sway'),('wrist','flick'),('paw','bat'),('moth','chase'),('heart','heart'),
-                     ('dream','nap'),('meteor','shooting'),('joint','var(--look)')]:
-        yield f'.{part}{{animation:{key} 18s ease-in-out infinite}}'
+                     ('dream','nap'),('meteor','shooting'),('joint','look'),('chest','follow')]:
+        easing = "linear" if part in ("joint", "chest", "moth") else "ease-in-out"
+        yield f'.{part}{{animation:{key} 18s {easing} infinite}}'
     yield """
       .breath{animation:breathe 3.6s ease-in-out infinite}
       .dust{animation:drift 1.5s ease-out infinite}
@@ -261,16 +294,13 @@ def motion():
     </style>"""
 
 
-def campus(stats):
-    # Embed the backdrop so the README image makes no cross-origin requests.
-    raw = Path(cfg["campus"]).read_bytes()
-    data = b64encode(raw).decode("ascii")
-    yield f'<image x="-80" y="12" width="538" height="314" preserveAspectRatio="xMidYMid slice" href="data:image/jpeg;base64,{data}"/>'
+def campus(stats, backdrop):
+    yield backdrop
     yield """<defs>
-    <linearGradient id="shade"><stop stop-color="#09172d" stop-opacity=".52"/>
+    <linearGradient id="shade"><stop stop-color="#09172d" stop-opacity=".32"/>
     <stop offset=".58" stop-color="#121b34" stop-opacity=".18"/>
     <stop offset="1" stop-color="#182147" stop-opacity=".05"/></linearGradient>
-    <radialGradient id="glow"><stop stop-color="#ffe6aa" stop-opacity=".75"/><stop offset="1" stop-color="#fbbfff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow"><stop stop-color="#a5fce4" stop-opacity=".75"/><stop offset="1" stop-color="#4fcded" stop-opacity="0"/></radialGradient>
     <path id="spark" d="M0 -5L1 -1 5 0 1 1 0 5 -1 1 -5 0 -1 -1Z"/>
     </defs>
     <path fill="url(#shade)" d="M-80 12H458V326H-80Z"/>"""
@@ -281,7 +311,7 @@ def campus(stats):
         yield f'<circle cx="{x}" cy="{y}" r="{rng.uniform(.25,.72):.2f}" fill="#dce9ff" opacity=".67"/>'
     for i in range(min(16,5+stars)):
         x,y = rng.randrange(-65,441),rng.randrange(205,306)
-        yield f'<use href="#spark" x="{x}" y="{y}" fill="#ffda95" class="star" style="animation-delay:-{rng.random()*3:.2f}s"/>'
+        yield f'<use href="#spark" x="{x}" y="{y}" fill="#81ebda" class="star" style="animation-delay:-{rng.random()*3:.2f}s"/>'
     yield '<g class="meteor"><path d="M330 22l69 -22 -68 24Z" fill="#a3ecff" opacity=".55"/><use href="#spark" x="330" y="22" fill="white"/></g>'
 
 
@@ -302,7 +332,7 @@ def butterfly():
 def forepaw():
     # The foreleg is sampled on the portrait's 3-unit lattice. Coordinates u,v
     # run along/across the forearm and curve gently into the wrist.
-    bands = defaultdict(list)
+    points = []
     rng = random.Random(42)
     toes = [(13,-25,10,8), (27,-10,12,9), (27,9,12,9), (14,25,10,8)]
     for x in range(70,340,3):
@@ -311,7 +341,7 @@ def forepaw():
             v = .6*(x-277)+.8*(y-218)
             z = max(0,min(1,-u/185))
             centre = 10*math.sin(z*math.pi)-6*z
-            radius = 23+15*z**1.5
+            radius = 20+11*z**1.5
             limb = math.hypot(min(0,u+155)/43,(v-centre)/radius) if u<0 else 2
             palm = math.hypot(u/33,v/34)
             beans = min(math.hypot((u-a)/rx,(v-b)/ry) for a,b,rx,ry in toes)
@@ -330,24 +360,18 @@ def forepaw():
                 tone = .62+.33*(1-min(beans/.64,pad))+fur
             elif min(beans/.72,pad/1.19)<1:
                 tone = .09
-            bands[max(0,min(31,round(tone*31)))].append(f"M{x} {y}h.01")
-    yield '<g class="paw"><g class="wrist"><defs>'
-    for i,dots in sorted(bands.items()):
-        yield f'<path id="coat26_{i}" d="{"".join(dots)}"/>'
-    yield '</defs>'
-    yield from coat_layers({26:bands},[26])
-    yield '</g></g>'
+            points.append((x,y,round(tone*31)))
+    return points
 
 
-def shoulders(layers, im):
-    # Extend the rounded back, chest and ruff underneath the face.
-    # The upper ribs follow the shoulder, the lower chest takes less of its turn.
+def shoulders(im):
+    points = []
     rng = random.Random(118)
     for y in range(54,115):
         v = min(1,(y-54)/46)
         arc = math.sqrt(max(0,1-(1-v)**2))
-        left = 25-67*arc+4*v*v+1.25*math.sin(.53*y)
-        right = 25+40*arc+3*math.sin(v*math.pi)-3*math.exp(-((y-77)/6)**2)+.7*math.sin(.74*y)
+        left = 31-48*arc+5*v*v+1.05*math.sin(.53*y)
+        right = 31+29*arc+2*math.sin(v*math.pi)-3.5*v*v+.7*math.sin(.74*y)
         for x in range(round(left),round(right)+1):
             edge = min(x-left,right-x)
             flank = (x-left)/max(1,right-left)
@@ -362,14 +386,15 @@ def shoulders(layers, im):
             tone += .32*math.exp(-max(0,edge)/2.3)
             tone -= .10*math.exp(-((y-73-.24*x)/4)**2)
             tone += .08*math.sin(.32*x-.52*y)*max(0,1-v)
-            weight = (109-y+.13*(x-30))/44
-            k = min(24,max(0,round(24*weight)))
-            layer = layers[k]
-            layer[min(31,max(0,round(tone*31)))].append(f"M{28+x*3} {28+y*3}h.01")
+            points.append((28+x*3,28+y*3,round(tone*31)))
+    return points
 
 
-def joint(k):
-    return f'<g class="joint" style="--look:look{k}">'
+def sprites(parts):
+    payload = json.dumps({"campus":cfg["campus"], "parts":parts})
+    result = subprocess.run(["node", "dots.cjs"], input=payload, text=True,
+                            encoding="utf-8", stdout=subprocess.PIPE, check=True)
+    return json.loads(result.stdout)
 
 
 def stipple(bands):
@@ -402,7 +427,8 @@ def portrait(user,stats):
             (74,71),(64,74),(56,77),(47,77),(37,74),(28,68),(21,61),
             (17,56),(15,51)
         ], fill=1)
-    layers = defaultdict(lambda: defaultdict(list))
+    face = []
+    iris = [defaultdict(list) for _ in eyes]
     for y in range(100):
         for x in range(100):
             point = x,y
@@ -414,7 +440,7 @@ def portrait(user,stats):
             dot = f"M{28+x*3} {28+y*3}h.01"
             if eyes and not (head.getpixel(point) and silhouette.getpixel(point)):
                 continue
-            layer = 25 if eyes else 0
+
             for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
                 u,v = (x-cx)/rx,(y-cy-slope*(x-cx))/ry
                 if u*u+v*v>1.22:
@@ -422,77 +448,50 @@ def portrait(user,stats):
                 seam = .28-.48*u*u
                 coat = soft.getpixel((x,round(cy-ry-2)))/220
                 lid = .03 if abs(v-seam)<.17 else coat+(.21 if .17<v-seam<.48 else 0)
-                layers[25][round(31*lid)].append(dot)
-                layer = f"eye{n}"
+                face.append((28+x*3,28+y*3,round(31*lid)))
                 value = .04+(.26+.16*v)*max(0,(u*u+v*v-.36)*1.55)+.24*value
                 if n==0 and (u+.23)**2+(v+.37)**2<.044:
                     value = 1
+                iris[n][min(31,round(31*value))].append(dot)
                 break
-            layers[layer][min(31,round(31*value))].append(dot)
+            else:
+                face.append((28+x*3,28+y*3,round(31*value)))
+    parts = {"face":face}
     if eyes:
-        shoulders(layers, sharp)
+        parts.update(body=shoulders(sharp), paw=forepaw())
+    art = sprites(parts)
     yield from motion()
     yield '<g id="portrait">'
     yield '<clipPath id="frame"><rect x="-80" y="12" width="538" height="314" rx="12"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    yield from campus(stats)
+    yield from campus(stats, art["campus"])
     yield '<g transform="translate(-61 0)"><g class="breath"><g class="torso">'
-    # Use the very same moving paths to back the dots. A fixed cutout would
-    # leave a dark sliver along the shoulder when the cat looks up.
-    yield '<defs>'
-    for k in range(26):
-        for i,dots in sorted(layers[k].items()):
-            yield f'<path id="coat{k}_{i}" d="{"".join(dots)}"/>'
-    yield '</defs>'
-    yield from coat_layers(layers, range(25))
     if eyes:
+        yield f'<g class="chest">{art["body"]}</g>'
         yield from stardust()
         yield '<g class="lift">'
         yield '<radialGradient id="halo"><stop stop-color="#72fbdb" stop-opacity=".94"/><stop offset="1" stop-color="#73fcea" stop-opacity="0"/></radialGradient>'
         yield '<circle class="aura" cx="182" cy="175" r="135" fill="url(#halo)"/>'
         yield '<g class="roll">'
-        yield joint(24)
-        yield from coat_layers(layers, [25])
-        # A wider highlight at small airborne sizes keeps the dot texture legible.
-        yield '<g class="aura">'
-        for i in sorted(layers[25]):
-            t = i/31
-            color = "#{:02x}{:02x}{:02x}".format(int(24+167*t),int(40+215*t),int(66+182*t))
-            yield f'<use href="#coat25_{i}" stroke="{color}" stroke-width="{2.95+1.25*t:.2f}"/>'
-        yield '</g>'
+        yield '<g class="joint">'
+    yield art["face"]
     for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
         angle = math.degrees(math.atan(slope))
         x,y = 28+cx*3,28+(cy+.18*ry)*3
         yield f'<g transform="rotate({angle} {x} {y})"><g class="eye" style="transform-origin:{x}px {y}px"><g transform="rotate({-angle} {x} {y})">'
-        yield from stipple(layers[f"eye{n}"])
+        yield from stipple(iris[n])
         yield "</g></g></g>"
     if eyes:
         yield from wisps()
         yield '</g></g></g>'
     if eyes:
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
-        yield from forepaw()
+        yield f'<g class="paw"><g class="wrist">{art["paw"]}</g></g>'
     yield '</g></g>'
     if eyes:
         yield from butterfly()
     yield '</g>'
     yield '</g></g>'
-
-
-def coat_layers(layers, indices):
-    for under in [True,False]:
-        yield '<g class="base">' if under else '<g class="dots">'
-        for k in indices:
-            if 0 < k < 25:
-                yield joint(k)
-            for i in sorted(layers[k]):
-                t = i/31
-                color = "#0c1524" if under else "#{:02x}{:02x}{:02x}".format(int(20+145*t), int(32+218*t), int(58+180*t))
-                width = 4.9 if under else 1.54+1.46*t
-                yield f'<use href="#coat{k}_{i}" stroke="{color}" stroke-width="{width:.2f}"/>'
-            if 0 < k < 25:
-                yield '</g>'
-        yield '</g>'
 
 
 def stardust():
@@ -525,7 +524,7 @@ def wisps():
                       (228,246,9,13),(211,252,10,11),(202,259,8,15)]:
         delay = rng.uniform(-3,0)
         yield f'<g class="lock" style="transform-origin:{x}px {y}px;animation-delay:{delay:.2f}s" fill="none">'
-        for j in range(7):
+        for j in range(3):
             k = rng.uniform(.44,1.18)
             a,b = x+rng.randint(-5,5), y+rng.randint(-3,3)
             c = rng.choice(["#305669","#347482","#519b9c","#72beba"])

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [assets/bupt-gate.jpg, play.html, generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
+    paths: [dots.cjs, package.json, package-lock.json, assets/bupt-gate.jpg, play.html, generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
 permissions:
   contents: write
 concurrency:
@@ -22,6 +22,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: python -m pip install -r requirements.txt
       - run: python generate.py
         env:
