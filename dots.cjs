@@ -21,7 +21,7 @@ function layer(canvas, x, y, w, h) {
     '" href="data:image/png;base64,'+pixels.toString('base64')+'"/>'
 }
 
-function fur(points) {
+function fur(points, name) {
   const xs = points.map(p=>p[0]), ys = points.map(p=>p[1])
   const left = Math.min(...xs)-3, top = Math.min(...ys)-3
   const w = Math.max(...xs)-left+3, h = Math.max(...ys)-top+3
@@ -32,6 +32,17 @@ function fur(points) {
   for (const [x,y,value] of points) {
     const t = clamp(value/31)
     disc(c,x,y,.87+.65*t,ink(t))
+  }
+  // Fade both the ink and its dark undercoat into the shoulder. The fade
+  // rotates with the foreleg, so the joint stays soft during the swat.
+  if (name === 'paw') {
+    const blend = c.createLinearGradient(126,320,206,267)
+    blend.addColorStop(0,'rgba(0,0,0,0)')
+    blend.addColorStop(.43,'rgba(0,0,0,.55)')
+    blend.addColorStop(1,'black')
+    c.globalCompositeOperation = 'destination-in'
+    c.fillStyle = blend
+    c.fillRect(left,top,w,h)
   }
   return layer(surface,left,top,w,h)
 }
@@ -77,6 +88,6 @@ async function gate() {
 
 ;(async()=>{
   const out={campus:await gate()}
-  for (const [name,points] of Object.entries(parts)) if(points.length) out[name]=fur(points)
+  for (const [name,points] of Object.entries(parts)) if(points.length) out[name]=fur(points,name)
   process.stdout.write(JSON.stringify(out))
 })().catch(error=>{console.error(error);process.exitCode=1})

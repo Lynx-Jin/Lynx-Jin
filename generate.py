@@ -202,8 +202,14 @@ def motion():
       63%,100%{transform:rotate(360deg)}
     }
     @keyframes portal {
-      0%,35%,65%,100%{opacity:0;transform:scale(.33)}
-      39%,61%{opacity:1;transform:scale(1)}
+      0%,35%,66%,100%{opacity:0;transform:scale(.33)}
+      39%,62%{opacity:1;transform:scale(1)}
+    }
+    .tuck{transform-origin:144px 218px}
+    @keyframes tuck {
+      0%,35%,66%,100%{opacity:1;transform:scale(1)}
+      37%,64%{opacity:.85;transform:scale(.94,.92)}
+      41%,61%{opacity:0;transform:scale(.35,.08)}
     }
     @keyframes drift {
       0%{opacity:0;transform:translateY(15px) scale(.3)}
@@ -227,11 +233,11 @@ def motion():
     @keyframes bat {
       0%,13%,30%,100%{transform:rotate(73deg);opacity:0}
       15%,27%{opacity:1}
-      16%{transform:rotate(49deg)}
+      16%{transform:rotate(38deg)}
       18%{transform:rotate(2deg)}
-      21%{transform:rotate(32deg)}
-      24%{transform:rotate(8deg)}
-      26%{transform:rotate(28deg)}
+      21%{transform:rotate(18deg)}
+      24%{transform:rotate(5deg)}
+      26%{transform:rotate(24deg)}
     }
     @keyframes nap{
       0%,82%,97%,100%{opacity:0;transform:translate(268px,162px) scale(.4)}
@@ -281,7 +287,8 @@ def motion():
     yield '@media(prefers-reduced-motion:no-preference){'
     for part,key in [('lift','lift'),('roll','roll'),('magic','portal'),('aura','brighten'),
                      ('eye','blink'),('torso','sway'),('wrist','flick'),('paw','bat'),('moth','chase'),('heart','heart'),
-                     ('dream','nap'),('meteor','shooting'),('joint','look'),('chest','follow')]:
+                     ('dream','nap'),('meteor','shooting'),('joint','look'),('chest','follow'),
+                     ('tuck','tuck')]:
         easing = "linear" if part in ("joint", "chest", "moth") else "ease-in-out"
         yield f'.{part}{{animation:{key} 18s {easing} infinite}}'
     yield """
@@ -336,32 +343,32 @@ def forepaw():
     # run along/across the forearm and curve gently into the wrist.
     points = []
     rng = random.Random(42)
-    toes = [(13,-25,10,8), (27,-10,12,9), (27,9,12,9), (14,25,10,8)]
+    toes = [(9,-20,9,7), (21,-8,10,8), (22,8,10,8), (9,20,9,7)]
     for x in range(70,340,3):
         for y in range(163,406,3):
-            u = .8*(x-277)-.6*(y-218)
-            v = .6*(x-277)+.8*(y-218)
+            u = .8*(x-289)-.6*(y-222)
+            v = .6*(x-289)+.8*(y-222)
             z = max(0,min(1,-u/185))
-            centre = 10*math.sin(z*math.pi)-6*z
-            radius = 20+11*z**1.5
-            limb = math.hypot(min(0,u+155)/43,(v-centre)/radius) if u<0 else 2
-            palm = math.hypot(u/33,v/34)
+            centre = 11*math.sin(z*math.pi)-28*z**4
+            radius = 18+21*z**1.5
+            limb = math.hypot(min(0,u+156)/41,(v-centre)/radius) if u<0 else 2
+            palm = math.hypot(u/29,v/26)
             beans = min(math.hypot((u-a)/rx,(v-b)/ry) for a,b,rx,ry in toes)
             dist = min(limb,palm,beans)
             if dist>1+rng.uniform(-.035,.035):
                 continue
             fur = .035*math.sin(.54*u+.83*v)+rng.uniform(-.06,.06)
-            tone = .34-.12*(v-centre)/radius+fur
-            tone += .09*math.sin(.13*u+.27*v)*z
-            tone += .29*max(0,(dist-.77)/.23)*(1-z*.86)
+            tone = .35-.135*(v-centre)/radius+fur
+            tone += .10*math.sin(.13*u+.21*v)*z
+            tone += .22*max(0,(dist-.8)/.2)*(1-z)
             if u < -25:
                 tone -= .095*max(0,math.cos((u+.34*v)*.24))
-            pad = min(math.hypot((u+7)/12,v/13),
-                      math.hypot((u+12)/8,(abs(v)-10)/7))
-            if min(beans/.64,pad)<1:
-                tone = .62+.33*(1-min(beans/.64,pad))+fur
-            elif min(beans/.72,pad/1.19)<1:
-                tone = .09
+            pad = min(math.hypot((u+5)/9,v/10),
+                      math.hypot((u+9)/6,(abs(v)-7)/6))
+            if min(beans/.58,pad)<1:
+                tone = .56+.24*(1-min(beans/.58,pad))+fur
+            elif min(beans/.73,pad/1.24)<1:
+                tone = .12
             points.append((x,y,round(tone*31)))
     return points
 
@@ -369,11 +376,11 @@ def forepaw():
 def shoulders(im):
     points = []
     rng = random.Random(118)
-    for y in range(54,115):
-        v = min(1,(y-54)/46)
+    for y in range(47,115):
+        v = min(1,(y-47)/53)
         arc = math.sqrt(max(0,1-(1-v)**2))
-        left = 31-48*arc+5*v*v+1.05*math.sin(.53*y)
-        right = 31+29*arc+2*math.sin(v*math.pi)-3.5*v*v+.7*math.sin(.74*y)
+        left = 22-38*math.sin(1.55*v**.78)+3*v*v+.6*math.sin(.53*y)
+        right = 31+30*arc-4*v*v+.6*math.sin(.74*y)
         for x in range(round(left),round(right)+1):
             edge = min(x-left,right-x)
             flank = (x-left)/max(1,right-left)
@@ -382,12 +389,16 @@ def shoulders(im):
             px = min(54,abs(x))
             py = min(98,max(68, y+round(3*math.sin(.23*x))))
             raw = max(0,min(1,(im.getpixel((px,py))-26)/125))
-            tone = .16+.41*raw+grain
-            tone += .12*math.exp(-((flank-.82)/.13)**2)
-            tone += .10*math.sin(.44*y-.15*x-.005*x*x)*math.exp(-((flank-.77)/.31)**2)
-            tone += .32*math.exp(-max(0,edge)/2.3)
-            tone -= .10*math.exp(-((y-73-.24*x)/4)**2)
-            tone += .08*math.sin(.32*x-.52*y)*max(0,1-v)
+            tone = .155+.42*raw+grain
+            # Light on the bib curls around the shoulder, below the chin.
+            bib = math.exp(-((right-x-6-.14*(y-75))/9)**2)
+            tone += (.24+.11*math.sin(.7*y+.5*x))*bib
+            tone -= .22*math.exp(-((y-64-.29*x)/4.8)**2)
+            shoulder = math.hypot((x-26)/22, (y-102)/19)
+            tone += .16*math.exp(-((shoulder-.88)/.23)**2)
+            tone -= .11*math.exp(-((shoulder-1.18)/.13)**2)
+            tone += .095*math.sin(.40*y-.25*x-.004*x*x)*max(0,1-flank)
+            tone += .18*math.exp(-max(0,edge)/2.3)
             points.append((28+x*3,28+y*3,round(tone*31)))
     return points
 
@@ -406,26 +417,54 @@ def stipple(bands):
         yield f'<path d="{"".join(dots)}" stroke="{color}" stroke-width="{1.27+1.68*t:.2f}"/>'
 
 
+def kitten(x, y, tone):
+    # Work in the avatar's 100 x 100 grid. Blend the ear rims back into
+    # the photographed coat and carry its light down the bridge of the nose.
+    grain = .042*math.sin(1.8*x+.73*y)+.035*math.cos(2.7*y-.78*x)
+    for tip, top, lean, height, width in [(31,14,.46,24,.51), (72,15,-.39,15,.49)]:
+        h = y-top
+        if 0 <= h < height:
+            a = (x-tip-lean*h)/(1.75+width*h)
+            if abs(a) <= 1:
+                fade = min(1, (height-h)/6)
+                ear = .21+.22*(h/height)+grain
+                ear += .39*math.exp(-((abs(a)-.81)/.15)**2)
+                ear -= .15*math.exp(-((a-.28)/.46)**2)
+                ear += .12*math.sin(1.5*h+.7*x)*min(1,h/20)
+                return tone*(1-fade)+ear*fade
+    def spot(cx, cy, w, h):
+        return math.exp(-((x-cx)/w)**2-((y-cy)/h)**2)
+    coat = .69*tone + .095 + grain
+    coat += .19*spot(56,60,11,8) + .26*spot(70,67,9,6)
+    coat += .18*spot(73+.34*(y-51),51,1.7,11)
+    coat -= .15*spot(67,52,9,7)
+    coat += .26*spot(65,57,6,1.8)
+    coat += .17*spot(62,44,6,1.8)
+    # Tapering tabby stripes above the brows and along the cheek.
+    for k in range(3):
+        coat -= .14*spot(54+k*6+.44*(y-29),28,1.65,9+k)
+        coat -= .135*spot(47,49+k*5+.28*(x-49),10,1.35)
+    if 60 <= y <= 64 and abs(x-79) <= (65-y)*.78:
+        return .08 if y>60 else .42
+    if (x,y) in [(68,64),(71,65),(67,67),(72,62)]:
+        return .1
+    return coat
+
+
 def portrait(raw, eyes, stats):
     p = cfg["portrait"]
     im = ImageOps.fit(Image.open(BytesIO(raw)).convert("L"), (100, 100))
     soft = im.filter(ImageFilter.GaussianBlur(p["background_blur"]))
     sharp = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=135, threshold=2))
     detail = ImageChops.difference(im, soft).filter(ImageFilter.GaussianBlur(2))
-    silhouette = Image.new("1", im.size)
-    outline = [(0,67),(7,57),(12,47),(17,42),(22,38),(26,32),(31,32),
-               (33,22),(39,24),(43,21),(54,21),(62,19),(75,20),(72,26),
-               (77,34),(81,45),(80,55),(82,62),(79,66),(74,71),(64,74),
-               (60,79),(58,86),(61,96),(65,100),(0,100)]
-    if eyes:
-        ImageDraw.Draw(silhouette).polygon(outline, fill=1)
     # Keep the photographed cheeks and ears on the independent head layer.
     head = Image.new("1", im.size)
     if eyes:
         ImageDraw.Draw(head).polygon([
-            (16,45),(22,34),(26,31),(32,29),(32,16),(79,16),(86,42),(86,67),
-            (74,71),(64,74),(56,77),(47,77),(37,74),(28,68),(21,61),
-            (17,56),(15,51)
+            (17,46),(20,38),(26,32),(30,29),(29,18),(30,14),(32,14),(36,16),
+            (44,24),(52,21),(61,22),(69,16),(72,15),(74,17),(74,29),(78,35),
+            (81,44),(81,52),(80,55),(82,61),(80,65),(76,69),(70,72),
+            (61,75),(54,77),(44,76),(35,73),(26,67),(19,59),(16,53)
         ], fill=1)
     face = []
     iris = [defaultdict(list) for _ in eyes]
@@ -438,19 +477,24 @@ def portrait(raw, eyes, stats):
             weight *= min(1, max(.12, (152-soft.getpixel(point))/52))
             value = weight*t + (1-weight)*haze
             dot = f"M{28+x*3} {28+y*3}h.01"
-            if eyes and not (head.getpixel(point) and silhouette.getpixel(point)):
-                continue
+            if eyes:
+                if not head.getpixel(point):
+                    continue
+                value = kitten(x, y, value)
 
             for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
                 u,v = (x-cx)/rx,(y-cy-slope*(x-cx))/ry
                 if u*u+v*v>1.22:
                     continue
-                seam = .28-.48*u*u
+                seam = .23-.45*u*u
                 coat = soft.getpixel((x,round(cy-ry-2)))/220
-                lid = .03 if abs(v-seam)<.17 else coat+(.21 if .17<v-seam<.48 else 0)
+                lid = .02 if abs(v-seam)<.18 else coat+(.26 if .18<v-seam<.42 else 0)
                 face.append((28+x*3,28+y*3,round(31*lid)))
-                value = .04+(.26+.16*v)*max(0,(u*u+v*v-.36)*1.55)+.24*value
-                if n==0 and (u+.23)**2+(v+.37)**2<.044:
+                radius = math.hypot(u, v)
+                value = .025
+                if radius < .99 and math.hypot((u-.08)/.60,(v+.1)/.75)>1:
+                    value = .49+.25*v+.12*math.sin(9*math.atan2(v,u))
+                if (u+.28)**2+(v+.34)**2 < .062 or (u-.32)**2+(v-.28)**2 < .014:
                     value = 1
                 iris[n][min(31,round(31*value))].append(dot)
                 break
@@ -477,7 +521,7 @@ def cat_layers(art, eyes, iris):
     follow = '<g class="breath"><g class="torso">'
     if eyes:
         yield follow
-        yield f'<g class="chest">{art["body"]}</g>'
+        yield f'<g class="tuck"><g class="chest">{art["body"]}</g></g>'
         yield from stardust()
         yield '</g></g><g class="lift">'
         yield '<radialGradient id="halo"><stop stop-color="#72fbdb" stop-opacity=".94"/><stop offset="1" stop-color="#73fcea" stop-opacity="0"/></radialGradient>'
@@ -540,12 +584,11 @@ def profile(scene, cat, flight, days):
 def wisps():
     rng = random.Random(7)
     # Each lock has its own root, length and phase. Short strokes break the contour.
-    for x,y,dx,dy in [(104,145,-14,-17),(112,135,-10,-20),(123,130,-15,-17),
-                      (134,111,-5,-25),(145,106,-7,-22),(155,105,-6,-25),
-                      (166,99,-8,-21),(177,98,-5,-19),(189,98,-3,-17),
-                      (202,98,4,-19),(216,96,8,-15),(231,98,15,-13),
-                      (243,110,14,-12),(254,136,10,-9),(243,240,9,9),
-                      (228,246,9,13),(211,252,10,11),(202,259,8,15)]:
+    for x,y,dx,dy in [(82,181,-12,-6),(88,158,-14,-12),(94,145,-17,-8),
+                      (104,133,-12,-14),(114,123,-14,-14),(126,126,-11,-13),
+                      (162,107,-7,-13),(174,100,-6,-13),(188,96,-8,-12),
+                      (201,98,-5,-10),(213,99,3,-8),(257,141,9,-7),
+                      (241,239,6,6),(226,246,6,8),(213,249,7,9),(197,255,4,9)]:
         delay = rng.uniform(-3,0)
         yield f'<g class="lock" style="transform-origin:{x}px {y}px;animation-delay:{delay:.2f}s" fill="none">'
         for j in range(3):
@@ -557,8 +600,8 @@ def wisps():
         yield "</g>"
     yield '<g class="whiskers" fill="none" stroke="#95e7db" stroke-width="1.25" stroke-dasharray=".6 2.3" opacity=".73">'
     for i in range(4):
-        yield f'<path d="M{249+i*2} {224+i*3}q-37 {i*3-8} {-74+i*7} {i*11-3}"/>'
-        yield f'<path d="M269 {223+i*2}q20 {i*3-6} 45 {i*9-5}"/>'
+        yield f'<path d="M{246+i*2} {220+i*3}q-37 {i*5-11} {-72+i*8} {i*13-3}"/>'
+        yield f'<path d="M268 {218+i*2}q20 {i*3-7} 43 {i*8-7}"/>'
     yield "</g>"
 
 
@@ -585,13 +628,13 @@ def visit(days, cells):
     cx, cy = x + side/2, y + side/2
     poses = [
         # time (%), head centre in the banner, rotation, scale
-        (35,201,163,0,1), (38,166,109,-20,.79),
+        (35,201,163,0,1), (38,166,120,-20,.79),
         (41,334,81,182,.56), (43,480,35,341,.30),
-        (45,621,26,359,.23), (47,770,27,368,.24),
+        (45,621,27,359,.23), (47,770,29,368,.23),
         (50,cx-74,67,354,.52), (52.5,cx-30,87,392,.52),
         (54.6,cx-48,61,356,.52), (56.5,cx-26,85,392,.52),
-        (58.5,cx-85,60,362,.48), (61,725,27,348,.24),
-        (62.5,532,27,352,.25), (64.5,301,84,374,.65),
+        (58.5,cx-85,60,362,.48), (61,725,30,356,.22),
+        (62.5,532,31,358,.23), (64.5,301,91,374,.65),
         (66,201,163,360,1),
     ]
     yield '<style>@keyframes visit{'
