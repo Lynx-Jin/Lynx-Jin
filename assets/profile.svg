@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2200" height="628" viewBox="0 0 1100 314" font-family="Consolas, DejaVu Sans Mono, monospace">
-<title>Cat in orbit · 40 GitHub contributions</title>
+<title>Cat in orbit · 41 GitHub contributions</title>
 <clipPath id="banner"><rect width="1100" height="314" rx="12"/></clipPath>
 <g clip-path="url(#banner)">
 <rect x="0" y="0" width="1100" height="314" rx="12" fill="#101521"/>
@@ -841,7 +841,7 @@
     @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.67}}
     @media (prefers-reduced-motion:no-preference){.active{animation:wave 6s ease-in-out infinite}}
     </style>
-<text x="530" y="85" font-weight="700" fill="#60ebce" font-size="42">40<tspan dx="14" fill="#e3ebf9" font-size="26">contributions</tspan></text>
+<text x="530" y="85" font-weight="700" fill="#60ebce" font-size="42">41<tspan dx="14" fill="#e3ebf9" font-size="26">contributions</tspan></text>
 <use href="#spark" x="1035" y="54" fill="#8cebd9" class="star"/>
 <use href="#spark" x="970" y="80" fill="#b49aff" class="star" style="animation-delay:-1.7s"/>
 <text x="530" y="163" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Mon</text>
@@ -1222,7 +1222,7 @@
 <g class="active" style="animation-delay:-0.08s"><title>2026-12-15: 10</title><rect x="1056.72" y="165" width="7.52" height="7.52" rx="2" fill="#78f4cb"/></g>
 <g><title>2026-12-16: 0</title><rect x="1056.72" y="176" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
 <g class="active" style="animation-delay:-0.08s"><title>2026-12-17: 3</title><rect x="1056.72" y="187" width="7.52" height="7.52" rx="2" fill="#238c83"/></g>
-<g class="active" style="animation-delay:-0.08s"><title>2026-12-18: 2</title><rect x="1056.72" y="198" width="7.52" height="7.52" rx="2" fill="#205b61"/></g>
+<g class="active" style="animation-delay:-0.08s"><title>2026-12-18: 3</title><rect x="1056.72" y="198" width="7.52" height="7.52" rx="2" fill="#238c83"/></g>
 <text x="530" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">14 Dec 2025 – 18 Dec 2026</text>
 <text x="887" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Less</text>
 <text x="1066" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="end">More</text>
@@ -1247,7 +1247,7 @@
 <circle cx="1058.67" cy="289.45" r="2.41" stroke="none" opacity=".82"><title>2026-12-15 · 10</title></circle>
 <circle cx="1061.56" cy="287.5" r="1.63" stroke="none" opacity=".82"><title>2026-12-17 · 3</title></circle>
 <path d="M1061.56 287.5L1063.0 288.28" stroke-width=".85" opacity=".65"/>
-<circle cx="1063.0" cy="288.28" r="1.24" stroke="none" opacity=".82"><title>2026-12-18 · 2</title></circle>
+<circle cx="1063.0" cy="288.28" r="1.63" stroke="none" opacity=".82"><title>2026-12-18 · 3</title></circle>
 </g>
 <style>
     @keyframes transit{0%,39%,51%,100%{opacity:0;transform:scale(.05)}42%,48%{opacity:1;transform:scale(1)}}
