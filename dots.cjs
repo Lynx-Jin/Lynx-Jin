@@ -48,10 +48,10 @@ function fur(points, name) {
 }
 
 // A seeded field keeps daily builds identical while the data is unchanged.
-function cosmos() {
+function cosmos(dawn=false) {
   const w=538, h=314, surface=createCanvas(w*2,h*2), c=surface.getContext('2d')
   c.scale(2,2)
-  c.fillStyle='#090e21'
+  c.fillStyle=dawn?'#abcce8':'#090e21'
   c.fillRect(0,0,w,h)
   let seed=space.seed
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -68,6 +68,35 @@ function cosmos() {
     .15*noise(x*4,y*4)+.08*noise(x*8,y*8)
   const bell=t=>Math.exp(-t*t)
   const [cx,cy,r]=space.planet
+  if (dawn) {
+    // Sky and three banks of sunrise clouds on the same dot grid as the cat.
+    const sky=c.createLinearGradient(0,0,0,h)
+    for (const [v,col] of [[0,'#86bceb'],[.3,'#ebcedf'],[.52,'#ffd3ae'],[.77,'#ffedce'],[1,'#a4b2dc']]) sky.addColorStop(v,col)
+    c.fillStyle=sky
+    c.fillRect(0,0,w,h)
+    const sunX=382, sunY=119
+    const light=c.createRadialGradient(sunX,sunY,12,sunX,sunY,111)
+    light.addColorStop(0,'#fffbc5');light.addColorStop(.52,'#ffe2a683');light.addColorStop(1,'#ffe89c00')
+    c.fillStyle=light
+    c.fillRect(0,0,w,h)
+    disc(c,sunX,sunY,39,'#fff8d6')
+    for(let x=1;x<w;x+=2){
+      const banks=[0,1,2].map(k=>146+k*54+96*(cloud(x/80,6+7*k)-.5)+14*Math.sin(x/62+k))
+      for(let y=1;y<h;y+=2){
+        const u=x/69,v=y/38
+        const wisps=cloud(u,v+23)
+        let shade='rgba(255,255,255,.23)'
+        for(let k=0;k<3;k++){
+          const depth=y-banks[k]+42*(wisps-.45)
+          if(depth<0)continue
+          const m=Math.round(clamp(depth/47+.76*(wisps-.52))*10)/10
+          shade=rgb(255-m*(26+34*k),249-8*k-m*64,223+m*4)
+        }
+        disc(c,x,y,.96,shade)
+      }
+    }
+    return layer(surface,-80,12,w,h)
+  }
   // A dust lane crosses behind the silhouette, then curves under the planet.
   for(let y=1;y<h;y+=2) for(let x=1;x<w;x+=2) {
     const u=x/68, v=y/52
@@ -126,6 +155,6 @@ function cosmos() {
   return layer(surface,-80,12,w,h)
 }
 
-const out={space:cosmos()}
+const out={space:cosmos(),dawn:cosmos(true)}
 for (const [name,points] of Object.entries(parts)) if(points.length) out[name]=fur(points,name)
 process.stdout.write(JSON.stringify(out))

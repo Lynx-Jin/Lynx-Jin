@@ -7,7 +7,8 @@ import json
 import os
 import re
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timezone, timedelta
+import orbit
 from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
@@ -88,7 +89,34 @@ def live():
     stats = (user["public_repos"],
              sum(r["stargazers_count"] for r in repos if not r["fork"]),
              search["total_count"])
-    return user, stats, days
+    now = datetime.now(orbit.beijing)
+    this_day = now.date()
+    target = cfg["orbit"]["suit_days"]
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)-timedelta(days=target)
+    dates = defaultdict(int)
+    for page_number in range(1,11):
+        batch = fetch(api+"/search/commits",
+                      q=f"author:{login} is:public author-date:>={start.isoformat()}",
+                      per_page=100, page=page_number, sort="author-date", order="desc").json()
+        if batch["incomplete_results"]:
+            raise ValueError("Incomplete recent commit search")
+        for item in batch["items"]:
+            stamp = item["commit"]["author"]["date"]
+            dates[datetime.fromisoformat(stamp.replace('Z','+00:00')).astimezone(orbit.beijing).date()] += 1
+        if len(batch["items"])<100 or page_number*100 >= batch["total_count"]:
+            break
+    end = this_day if this_day in dates else this_day-timedelta(days=1)
+    suit = all(end-timedelta(days=i) in dates for i in range(target))
+    total = sum(n for _,n in days.values())
+    milestones = cfg["orbit"]["milestones"]
+    record = Path("assets/unlocks.json")
+    past = json.loads(record.read_text()) if record.is_file() else {}
+    unlocks = {"rank":max(past.get("rank",0),sum(total>=n for n in milestones)),
+               "suit":suit or past.get("suit",False)}
+    state = dict(unlocks, day=this_day, season=orbit.season(this_day), commits=dates[this_day],
+                 followers=user["followers"], fish=next(r["stargazers_count"] for r in repos if r["name"]==login),
+                 transit=this_day.toordinal()%cfg["orbit"]["wormhole_days"]==0)
+    return stats, days, state
 
 
 def rect(x, y, w, h, fill, radius=0):
@@ -450,7 +478,7 @@ def kitten(x, y, tone):
     return coat
 
 
-def portrait(raw, eyes, stats):
+def portrait(raw, eyes, stats, state):
     p = cfg["portrait"]
     im = ImageOps.fit(Image.open(BytesIO(raw)).convert("L"), (100, 100))
     soft = im.filter(ImageFilter.GaussianBlur(p["background_blur"]))
@@ -503,17 +531,19 @@ def portrait(raw, eyes, stats):
     if eyes:
         parts.update(body=shoulders(sharp), paw=forepaw())
     art = sprites(parts)
-    return "\n".join(scenery(stats, art["space"])), "\n".join(cat_layers(art, eyes, iris))
+    backdrops = ["\n".join(scenery(stats, art[key], state, key=="dawn")) for key in ("space","dawn")]
+    return backdrops, "\n".join(cat_layers(art, eyes, iris, state))
 
 
-def scenery(stats, backdrop):
+def scenery(stats, backdrop, state, light):
     yield '<clipPath id="frame"><rect x="-80" y="12" width="538" height="314" rx="12"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
     yield from cosmos(stats, backdrop)
+    yield from orbit.animals(state, light)
     yield '</g>'
 
 
-def cat_layers(art, eyes, iris):
+def cat_layers(art, eyes, iris, state):
     # The head travels in banner coordinates. Apply the shared body motion
     # inside its flight transform so breathing never displaces the landing.
     yield '<g id="portrait" transform="translate(-61 0)" stroke-linecap="round">'
@@ -532,11 +562,13 @@ def cat_layers(art, eyes, iris):
     for n,(cx,cy,rx,ry,slope) in enumerate(eyes):
         angle = math.degrees(math.atan(slope))
         x,y = 28+cx*3,28+(cy+.18*ry)*3
-        yield f'<g transform="rotate({angle} {x} {y})"><g class="eye" style="transform-origin:{x}px {y}px"><g transform="rotate({-angle} {x} {y})">'
+        eye_class = "eye near-eye" if n==0 else "eye"
+        yield f'<g transform="rotate({angle} {x} {y})"><g class="{eye_class}" style="transform-origin:{x}px {y}px"><g transform="rotate({-angle} {x} {y})">'
         yield from stipple(iris[n])
         yield "</g></g></g>"
     if eyes:
         yield from wisps()
+        yield from orbit.costume(state)
         yield '</g></g></g></g></g>'
         yield follow
         yield '<path class="heart" fill="#ff8ca9" d="M0 10C-24 -4 -11 -20 0 -9C11 -20 24 -4 0 10Z"/>'
@@ -558,7 +590,7 @@ def stardust():
     yield '</g>'
 
 
-def profile(scene, cat, flight, days):
+def profile(scene, cat, flight, days, state, light):
     total = sum(count for _, count in days.values())
     cells = calendar_cells(days)
     content = [
@@ -573,11 +605,19 @@ def profile(scene, cat, flight, days):
         f'<stop offset=".95" stop-color="{bg}"/></linearGradient>',
         rect(412, 0, 128, 314, "url(#dusk)"),
         *heatmap(days, total, cells),
-        *(visit(days, cells) if flight else []),
+        *orbit.constellation(days, light),
+        *(orbit.portals() if state["transit"] and flight else []),
+        *(visit(days, cells, state) if flight else []),
         '<g transform="translate(80 -12)">', cat, flight, '</g></g>',
         '</svg>\n',
     ]
-    return "\n".join(content).encode()
+    svg = "\n".join(content)
+    if light:
+        dawn = cfg["dawn"]
+        for a,b in [(bg,dawn["background"]),(white,dawn["ink"]),(muted,dawn["labels"]),
+                    (mint,dawn["accent"]),*zip(cfg["levels"],dawn["levels"])]:
+            svg = svg.replace(a,b)
+    return svg.encode()
 
 
 def wisps():
@@ -618,7 +658,7 @@ def calendar_cells(days):
             for d in sorted(days)}
 
 
-def visit(days, cells):
+def visit(days, cells, state):
     # Reserve the clear space to the right of the heading for the two nods.
     # If recent weeks are empty, visit today without inventing any activity.
     target = max((d for d, (_, n) in days.items() if n and cells[d][0] >= 920),
@@ -636,14 +676,18 @@ def visit(days, cells):
         (62.5,532,31,358,.23), (64.5,301,91,374,.65),
         (66,201,163,360,1),
     ]
+    if state["transit"]:
+        poses = [p for p in poses if p[0] not in (45,47)]
+        poses[4:4] = [(44,480,35,540,0),(46,866,40,550,0),(48,866,40,720,.25)]
+        poses = [(t,a,b,deg+360 if t>48 else deg,s) for t,a,b,deg,s in poses]
     yield '<style>@keyframes visit{'
     # (201,163) is the rest position of the pivot (182,175) in the banner.
     for pct, px, py, angle, scale in smooth(poses):
         yield (f'{pct}%{{transform:translate({px-201:.2f}px,{py-163:.2f}px) '
                f'rotate({angle}deg) scale({scale})}}')
+    yield f'100%{{transform:translate(0,0) rotate({poses[-1][3]}deg) scale(1)}}'
     yield """
-    0%{transform:translate(0,0) rotate(0deg) scale(1)}
-    100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+    0%{transform:translate(0,0) rotate(0deg) scale(1)}}
     .ping,.echo,.drop,.ripple{opacity:0}
     @keyframes ping{
       0%,53.3%,59%,100%{opacity:0;transform:scale(.25)}
@@ -714,25 +758,28 @@ def heatmap(days, total, cells):
 
 
 def main():
-    user, stats, days = live()
+    stats, days, state = live()
     p = cfg["portrait"]
-    raw = fetch(user["avatar_url"]).content if p["source"] == "avatar" else Path(p["source"]).read_bytes()
+    raw = Path(p["source"]).read_bytes()
     eyes = p["eyes"] if sha256(raw).hexdigest() == p["eye_photo"] else []
-    backdrop, cat = portrait(raw, eyes, stats)
-    scene = "\n".join(part.rstrip() for part in motion()) + backdrop
+    backdrops, cat = portrait(raw, eyes, stats, state)
+    css = "\n".join(part.rstrip() for part in motion())
     flight = ""
     if eyes:
         flight = ('<g transform="translate(-61 0)" stroke-linecap="round">'
                   + "".join(butterfly()) + "</g>")
-    data = profile(scene, cat, flight, days)
-    src = publish_profile(data)
-    alt = "点阵猫在星云与行星光环下追逐蝴蝶，轻点 GitHub 贡献热力图"
-    Path("README.md").write_bytes(f'<img width="100%" alt="{alt}" src="{src}">\n'.encode())
-    build_page(scene + '<g clip-path="url(#frame)">' + cat + flight + '</g>', days)
+    urls = [publish_profile(profile(css+back,cat,flight,days,state,i==1), name)
+            for i,(back,name) in enumerate(zip(backdrops,("profile","sunrise")))]
+    alt = "点阵猫在星云或日出云海中追逐蝴蝶，轻点 GitHub 贡献热力图"
+    readme = ('<picture>\n'
+              f'  <source media="(prefers-color-scheme: light)" srcset="{urls[1]}">\n'
+              f'  <img width="100%" alt="{alt}" src="{urls[0]}">\n</picture>\n')
+    Path("README.md").write_bytes(readme.encode())
+    Path("assets/unlocks.json").write_bytes((json.dumps({k:state[k] for k in ("rank","suit")})+"\n").encode())
+    build_page(css + backdrops[0] + '<g clip-path="url(#frame)">' + cat + flight + '</g>', days)
 
 
-def publish_profile(data):
-    name = "profile"
+def publish_profile(data, name):
     # Raw GitHub can cache the branch path independently of its query string.
     # Keep a previous snapshot while cached profile HTML still points to it.
     assets = Path("assets")

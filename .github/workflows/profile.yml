@@ -1,11 +1,11 @@
 name: Refresh profile
 on:
   schedule:
-    - cron: "23 0 * * *"
+    - cron: "23 0,14 * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [dots.cjs, package.json, package-lock.json, play.html, generate.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
+    paths: [dots.cjs, package.json, package-lock.json, assets/kitten.jpg, play.html, generate.py, orbit.py, profile.config.json, requirements.txt, ".github/workflows/profile.yml"]
 permissions:
   contents: write
 concurrency:
@@ -34,7 +34,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- README.md 'assets/*.svg'
+          git add -A -- README.md assets/unlocks.json 'assets/*.svg'
           if ! git diff --cached --quiet; then
             git commit -m "Refresh live profile"
             git push origin HEAD:main

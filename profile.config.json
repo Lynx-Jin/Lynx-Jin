@@ -1,7 +1,7 @@
 {
   "username": "Lynx-Jin",
   "portrait": {
-    "source": "avatar",
+    "source": "assets/kitten.jpg",
     "background_blur": 2.8,
     "eye_photo": "2fb462dff56f295c83c3882c5b5e6108e3f0dbe2299ac581ae8429b92f2a1136",
     "eyes": [
@@ -34,6 +34,87 @@
   "space": {
     "seed": 731,
     "stars": 750,
-    "planet": [378, 79, 42]
+    "planet": [
+      378,
+      79,
+      42
+    ]
+  },
+  "orbit": {
+    "gist": "8f96d00f7feb2d7b253d8a66794e5faf",
+    "hours": [
+      [
+        0,
+        ":zzz:",
+        "Sleeping in orbit"
+      ],
+      [
+        6,
+        ":sunrise:",
+        "Waking up on Earth"
+      ],
+      [
+        9,
+        ":computer:",
+        "Writing questionable code"
+      ],
+      [
+        12,
+        ":fish:",
+        "Hunting for lunch"
+      ],
+      [
+        14,
+        ":ringed_planet:",
+        "Exploring the universe"
+      ],
+      [
+        18,
+        ":butterfly:",
+        "Chasing butterflies"
+      ],
+      [
+        22,
+        ":crescent_moon:",
+        "Lost in space"
+      ]
+    ],
+    "diary": [
+      "今天的月亮刚好够我磨爪子。",
+      "土星的光环，推一下会转吗？",
+      "窗外飘过一颗会发光的毛线球。",
+      "我把一颗星星藏进了爪心。",
+      "在银河边上等一条小鱼。",
+      "绕地球一圈，还是纸箱最舒服。",
+      "我追上了昨天那只蝴蝶。",
+      "飞船的键盘很暖，适合午睡。",
+      "今天的流星比我跑得快。",
+      "把尾巴收好，准备穿过星云。",
+      "地球升起来了，该伸个懒腰了。",
+      "我在月球上留下了四个梅花印。",
+      "窗户外面有一整条银河的鱼。"
+    ],
+    "milestones": [
+      25,
+      50,
+      100,
+      200,
+      365
+    ],
+    "suit_days": 7,
+    "wormhole_days": 3
+  },
+  "dawn": {
+    "background": "#f9f7ff",
+    "accent": "#116860",
+    "levels": [
+      "#dedff0",
+      "#9bced3",
+      "#58b4b0",
+      "#209991",
+      "#08685f"
+    ],
+    "ink": "#283353",
+    "labels": "#526083"
   }
 }
