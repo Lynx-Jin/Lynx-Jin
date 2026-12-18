@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2200" height="628" viewBox="0 0 1100 314" font-family="Consolas, DejaVu Sans Mono, monospace">
-<title>Cat at the BUPT gate · 38 GitHub contributions</title>
+<title>Cat at the BUPT gate · 39 GitHub contributions</title>
 <clipPath id="banner"><rect width="1100" height="314" rx="12"/></clipPath>
 <g clip-path="url(#banner)">
 <rect x="0" y="0" width="1100" height="314" rx="12" fill="#101521"/>
@@ -798,7 +798,7 @@
     @keyframes wave {0%,35%,100%{opacity:1}17%{opacity:.67}}
     @media (prefers-reduced-motion:no-preference){.active{animation:wave 6s ease-in-out infinite}}
     </style>
-<text x="530" y="85" font-weight="700" fill="#60ebce" font-size="42">38<tspan dx="14" fill="#e3ebf9" font-size="26">contributions</tspan></text>
+<text x="530" y="85" font-weight="700" fill="#60ebce" font-size="42">39<tspan dx="14" fill="#e3ebf9" font-size="26">contributions</tspan></text>
 <use href="#spark" x="1035" y="54" fill="#8cebd9" class="star"/>
 <use href="#spark" x="970" y="80" fill="#b49aff" class="star" style="animation-delay:-1.7s"/>
 <text x="530" y="163" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Mon</text>
@@ -1179,7 +1179,7 @@
 <g class="active" style="animation-delay:-0.08s"><title>2026-12-15: 10</title><rect x="1056.72" y="165" width="7.52" height="7.52" rx="2" fill="#78f4cb"/></g>
 <g><title>2026-12-16: 0</title><rect x="1056.72" y="176" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
 <g class="active" style="animation-delay:-0.08s"><title>2026-12-17: 3</title><rect x="1056.72" y="187" width="7.52" height="7.52" rx="2" fill="#238c83"/></g>
-<g><title>2026-12-18: 0</title><rect x="1056.72" y="198" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
+<g class="active" style="animation-delay:-0.08s"><title>2026-12-18: 1</title><rect x="1056.72" y="198" width="7.52" height="7.52" rx="2" fill="#205b61"/></g>
 <text x="530" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">14 Dec 2025 – 18 Dec 2026</text>
 <text x="887" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Less</text>
 <text x="1066" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="end">More</text>
@@ -1281,11 +1281,11 @@
       .drop{animation:drop 18s ease-in infinite}
       .ripple{animation:ripple 18s ease-out infinite}
     }</style>
-<g transform="translate(1060.48 190.76)">
+<g transform="translate(1060.48 201.76)">
 <circle class="ping" r="10" fill="none" stroke="#60ebce" stroke-width="1.4"/>
 <circle class="echo" r="10" fill="none" stroke="#ffc57b" stroke-width="1.4"/>
-<g class="drop" style="--rise:-48.76px;animation-delay:0s"><use href="#spark" fill="#fff4be" transform="scale(1.6)"/></g>
-<g class="drop" style="--rise:-48.76px;animation-delay:0.72s"><use href="#spark" fill="#fff4be" transform="scale(1.6)"/></g>
+<g class="drop" style="--rise:-59.76px;animation-delay:0s"><use href="#spark" fill="#fff4be" transform="scale(1.6)"/></g>
+<g class="drop" style="--rise:-59.76px;animation-delay:0.72s"><use href="#spark" fill="#fff4be" transform="scale(1.6)"/></g>
 </g>
 <g transform="translate(587.04 157.76)"><rect class="ripple" style="animation-delay:1.127s" x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="#60ebce"/></g>
 <g transform="translate(587.04 168.76)"><rect class="ripple" style="animation-delay:1.127s" x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="#60ebce"/></g>
@@ -1298,6 +1298,7 @@
 <g transform="translate(1023.34 190.76)"><rect class="ripple" style="animation-delay:0.088s" x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="#60ebce"/></g>
 <g transform="translate(1060.48 168.76)"><rect class="ripple" style="animation-delay:0.000s" x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="#60ebce"/></g>
 <g transform="translate(1060.48 190.76)"><rect class="ripple" style="animation-delay:0.000s" x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="#60ebce"/></g>
+<g transform="translate(1060.48 201.76)"><rect class="ripple" style="animation-delay:0.000s" x="-4.5" y="-4.5" width="9" height="9" rx="2" fill="none" stroke="#60ebce"/></g>
 <g transform="translate(80 -12)">
 <g id="portrait" transform="translate(-61 0)" stroke-linecap="round">
 <g class="breath"><g class="torso">
