@@ -31,5 +31,9 @@
     "#78f4cb"
   ],
   "play_url": "https://lynx-jin.github.io/Lynx-Jin/",
-  "campus": "assets/bupt-gate.jpg"
+  "space": {
+    "seed": 731,
+    "stars": 750,
+    "planet": [378, 79, 42]
+  }
 }

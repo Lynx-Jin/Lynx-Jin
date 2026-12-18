@@ -303,25 +303,24 @@ def motion():
     </style>"""
 
 
-def campus(stats, backdrop):
+def cosmos(stats, backdrop):
     yield backdrop
     yield """<defs>
-    <linearGradient id="shade"><stop stop-color="#09172d" stop-opacity=".32"/>
-    <stop offset=".58" stop-color="#121b34" stop-opacity=".18"/>
-    <stop offset="1" stop-color="#182147" stop-opacity=".05"/></linearGradient>
     <radialGradient id="glow"><stop stop-color="#a5fce4" stop-opacity=".75"/><stop offset="1" stop-color="#4fcded" stop-opacity="0"/></radialGradient>
     <path id="spark" d="M0 -5L1 -1 5 0 1 1 0 5 -1 1 -5 0 -1 -1Z"/>
-    </defs>
-    <path fill="url(#shade)" d="M-80 12H458V326H-80Z"/>"""
+    </defs>"""
     repos,stars,commits = stats
     rng = random.Random(login)
     for i in range(min(56, commits+repos)):
-        x,y = rng.randrange(128,396),rng.randrange(16,65)
+        x,y = rng.randrange(-69,221),rng.randrange(16,125)
         yield f'<circle cx="{x}" cy="{y}" r="{rng.uniform(.25,.72):.2f}" fill="#dce9ff" opacity=".67"/>'
-    for i in range(min(16,5+stars)):
-        x,y = rng.randrange(-65,441),rng.randrange(205,306)
-        yield f'<use href="#spark" x="{x}" y="{y}" fill="#81ebda" class="star" style="animation-delay:-{rng.random()*3:.2f}s"/>'
-    yield '<g class="meteor"><path d="M330 22l69 -22 -68 24Z" fill="#a3ecff" opacity=".55"/><use href="#spark" x="330" y="22" fill="white"/></g>'
+    glints = [(-37,71),(32,39),(213,63),(362,173),(242,287),
+              (339,238),(287,271),(92,166),(-16,140),(375,293),
+              (231,144),(184,36),(251,217),(26,167),(382,124),(57,86)]
+    for x,y in glints[:5+stars]:
+        color = rng.choice([mint,"#c6baff","#ffeaca"])
+        yield f'<use href="#spark" x="{x}" y="{y}" fill="{color}" class="star" style="animation-delay:-{rng.random()*3:.2f}s"/>'
+    yield '<g class="meteor"><path d="M220 24l69 -22 -68 24Z" fill="#a3ecff" opacity=".55"/><use href="#spark" x="220" y="24" fill="white"/></g>'
 
 
 def butterfly():
@@ -404,7 +403,7 @@ def shoulders(im):
 
 
 def sprites(parts):
-    payload = json.dumps({"campus":cfg["campus"], "parts":parts})
+    payload = json.dumps({"space":cfg["space"], "parts":parts})
     result = subprocess.run(["node", "dots.cjs"], input=payload, text=True,
                             encoding="utf-8", stdout=subprocess.PIPE, check=True)
     return json.loads(result.stdout)
@@ -504,13 +503,13 @@ def portrait(raw, eyes, stats):
     if eyes:
         parts.update(body=shoulders(sharp), paw=forepaw())
     art = sprites(parts)
-    return "\n".join(scenery(stats, art["campus"])), "\n".join(cat_layers(art, eyes, iris))
+    return "\n".join(scenery(stats, art["space"])), "\n".join(cat_layers(art, eyes, iris))
 
 
 def scenery(stats, backdrop):
     yield '<clipPath id="frame"><rect x="-80" y="12" width="538" height="314" rx="12"/></clipPath>'
     yield '<g clip-path="url(#frame)" stroke-linecap="round">'
-    yield from campus(stats, backdrop)
+    yield from cosmos(stats, backdrop)
     yield '</g>'
 
 
@@ -565,7 +564,7 @@ def profile(scene, cat, flight, days):
     content = [
         '<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="628" '
         'viewBox="0 0 1100 314" font-family="Consolas, DejaVu Sans Mono, monospace">',
-        f'<title>Cat at the BUPT gate · {total:,} GitHub contributions</title>',
+        f'<title>Cat in orbit · {total:,} GitHub contributions</title>',
         '<clipPath id="banner"><rect width="1100" height="314" rx="12"/></clipPath>',
         '<g clip-path="url(#banner)">',
         rect(0, 0, 1100, 314, bg, 12),
@@ -727,7 +726,7 @@ def main():
                   + "".join(butterfly()) + "</g>")
     data = profile(scene, cat, flight, days)
     src = publish_profile(data)
-    alt = "点阵猫在北京邮电大学校门前扑蝶与 GitHub 贡献热力图"
+    alt = "点阵猫在星云与行星光环下追逐蝴蝶，轻点 GitHub 贡献热力图"
     Path("README.md").write_bytes(f'<img width="100%" alt="{alt}" src="{src}">\n'.encode())
     build_page(scene + '<g clip-path="url(#frame)">' + cat + flight + '</g>', days)
 
