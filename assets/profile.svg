@@ -806,27 +806,27 @@
     .streak{animation:streak 18s linear infinite}
     }</style>
 <g transform="translate(-80 12)">
-<g transform="translate(64 70)"><title>Moon · 98%</title>
+<g transform="translate(64 70)"><title>Moon · 93%</title>
 <circle r="19" fill="#273758" stroke="#a0bdff" stroke-width=".65"/>
-<path d="M-6.08 -18H5.85" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-10.25 -16H9.85" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-12.85 -14H12.35" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-14.73 -12H14.16" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-16.16 -10H15.53" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-17.23 -8H16.57" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.03 -6H17.33" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.57 -4H17.86" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.89 -2H18.17" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-19.00 0H18.27" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.89 2H18.17" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.57 4H17.86" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.03 6H17.33" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-17.23 8H16.57" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-16.16 10H15.53" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-14.73 12H14.16" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-12.85 14H12.35" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-10.25 16H9.85" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-6.08 18H5.85" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-6.08 -18H5.28" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-10.25 -16H8.89" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-12.85 -14H11.14" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-14.73 -12H12.78" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-16.16 -10H14.01" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-17.23 -8H14.95" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.03 -6H15.64" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.57 -4H16.11" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.89 -2H16.39" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-19.00 0H16.48" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.89 2H16.39" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.57 4H16.11" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.03 6H15.64" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-17.23 8H14.95" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-16.16 10H14.01" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-14.73 12H12.78" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-12.85 14H11.14" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-10.25 16H8.89" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-6.08 18H5.28" stroke="#ffedca" stroke-width="1.62"/>
 </g>
 <use href="#spark" fill="#b1ffeb" x="132" y="183"/>
 <use href="#spark" fill="#b1ffeb" x="441" y="191"/>
