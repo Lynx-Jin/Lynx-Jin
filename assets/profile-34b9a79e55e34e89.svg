@@ -806,27 +806,27 @@
     .streak{animation:streak 18s linear infinite}
     }</style>
 <g transform="translate(-80 12)">
-<g transform="translate(64 70)"><title>Moon · 46%</title>
+<g transform="translate(64 70)"><title>Moon · 36%</title>
 <circle r="19" fill="#273758" stroke="#a0bdff" stroke-width=".65"/>
-<path d="M-6.08 -18H-0.46" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-10.25 -16H-0.77" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-12.85 -14H-0.97" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-14.73 -12H-1.11" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-16.16 -10H-1.22" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-17.23 -8H-1.30" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.03 -6H-1.36" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.57 -4H-1.40" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.89 -2H-1.43" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-19.00 0H-1.44" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.89 2H-1.43" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.57 4H-1.40" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-18.03 6H-1.36" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-17.23 8H-1.30" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-16.16 10H-1.22" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-14.73 12H-1.11" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-12.85 14H-0.97" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-10.25 16H-0.77" stroke="#ffedca" stroke-width="1.62"/>
-<path d="M-6.08 18H-0.46" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-6.08 -18H-1.68" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-10.25 -16H-2.83" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-12.85 -14H-3.55" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-14.73 -12H-4.07" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-16.16 -10H-4.46" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-17.23 -8H-4.76" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.03 -6H-4.98" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.57 -4H-5.13" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.89 -2H-5.22" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-19.00 0H-5.25" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.89 2H-5.22" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.57 4H-5.13" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-18.03 6H-4.98" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-17.23 8H-4.76" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-16.16 10H-4.46" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-14.73 12H-4.07" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-12.85 14H-3.55" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-10.25 16H-2.83" stroke="#ffedca" stroke-width="1.62"/>
+<path d="M-6.08 18H-1.68" stroke="#ffedca" stroke-width="1.62"/>
 </g>
 <use href="#spark" fill="#b1ffeb" x="132" y="183"/>
 <use href="#spark" fill="#b1ffeb" x="441" y="191"/>
@@ -1220,7 +1220,8 @@
 <g><title>2026-12-28: 0</title><rect x="1056.72" y="154" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
 <g><title>2026-12-29: 0</title><rect x="1056.72" y="165" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
 <g><title>2026-12-30: 0</title><rect x="1056.72" y="176" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
-<text x="530" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">28 Dec 2025 – 30 Dec 2026</text>
+<g><title>2026-12-31: 0</title><rect x="1056.72" y="187" width="7.52" height="7.52" rx="2" fill="#232e40"/></g>
+<text x="530" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">28 Dec 2025 – 31 Dec 2026</text>
 <text x="887" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="start">Less</text>
 <text x="1066" y="259" font-size="15" fill="#94a5c0" font-weight="400" text-anchor="end">More</text>
 <rect x="937" y="248" width="11" height="11" rx="3" fill="#232e40"/>
@@ -1229,19 +1230,19 @@
 <rect x="985" y="248" width="11" height="11" rx="3" fill="#38beaa"/>
 <rect x="1001" y="248" width="11" height="11" rx="3" fill="#78f4cb"/>
 <g fill="#96ebdb" stroke="#96ebdb">
-<circle cx="659.26" cy="279.54" r="1.24" stroke="none" opacity=".82"><title>2026-03-27 · 1</title></circle>
-<circle cx="837.89" cy="295.9" r="1.24" stroke="none" opacity=".82"><title>2026-07-28 · 2</title></circle>
-<path d="M837.89 295.9L839.34 288.72" stroke-width=".85" opacity=".65"/>
-<circle cx="839.34" cy="288.72" r="2.02" stroke="none" opacity=".82"><title>2026-07-29 · 6</title></circle>
-<circle cx="848.06" cy="287.35" r="1.24" stroke="none" opacity=".82"><title>2026-08-04 · 2</title></circle>
-<circle cx="983.12" cy="304.53" r="1.63" stroke="none" opacity=".82"><title>2026-11-05 · 3</title></circle>
-<circle cx="1002.0" cy="285.73" r="1.24" stroke="none" opacity=".82"><title>2026-11-18 · 2</title></circle>
-<path d="M1002.0 285.73L1003.46 275.74" stroke-width=".85" opacity=".65"/>
-<circle cx="1003.46" cy="275.74" r="1.24" stroke="none" opacity=".82"><title>2026-11-19 · 2</title></circle>
-<circle cx="1041.22" cy="289.45" r="2.41" stroke="none" opacity=".82"><title>2026-12-15 · 10</title></circle>
-<circle cx="1044.12" cy="287.5" r="1.63" stroke="none" opacity=".82"><title>2026-12-17 · 3</title></circle>
-<path d="M1044.12 287.5L1045.57 288.28" stroke-width=".85" opacity=".65"/>
-<circle cx="1045.57" cy="288.28" r="1.63" stroke="none" opacity=".82"><title>2026-12-18 · 3</title></circle>
+<circle cx="658.9" cy="279.54" r="1.24" stroke="none" opacity=".82"><title>2026-03-27 · 1</title></circle>
+<circle cx="837.05" cy="295.9" r="1.24" stroke="none" opacity=".82"><title>2026-07-28 · 2</title></circle>
+<path d="M837.05 295.9L838.5 288.72" stroke-width=".85" opacity=".65"/>
+<circle cx="838.5" cy="288.72" r="2.02" stroke="none" opacity=".82"><title>2026-07-29 · 6</title></circle>
+<circle cx="847.19" cy="287.35" r="1.24" stroke="none" opacity=".82"><title>2026-08-04 · 2</title></circle>
+<circle cx="981.89" cy="304.53" r="1.63" stroke="none" opacity=".82"><title>2026-11-05 · 3</title></circle>
+<circle cx="1000.72" cy="285.73" r="1.24" stroke="none" opacity=".82"><title>2026-11-18 · 2</title></circle>
+<path d="M1000.72 285.73L1002.17 275.74" stroke-width=".85" opacity=".65"/>
+<circle cx="1002.17" cy="275.74" r="1.24" stroke="none" opacity=".82"><title>2026-11-19 · 2</title></circle>
+<circle cx="1039.83" cy="289.45" r="2.41" stroke="none" opacity=".82"><title>2026-12-15 · 10</title></circle>
+<circle cx="1042.72" cy="287.5" r="1.63" stroke="none" opacity=".82"><title>2026-12-17 · 3</title></circle>
+<path d="M1042.72 287.5L1044.17 288.28" stroke-width=".85" opacity=".65"/>
+<circle cx="1044.17" cy="288.28" r="1.63" stroke="none" opacity=".82"><title>2026-12-18 · 3</title></circle>
 </g>
 <style>@keyframes visit{
 35.0%{transform:translate(0.00px,0.00px) rotate(0.0deg) scale(1.0)}
