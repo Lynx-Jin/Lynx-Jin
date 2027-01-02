@@ -1,4 +1,4 @@
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Lynx-Jin/Lynx-Jin/refs/heads/main/assets/sunrise-18d3e32dabad7bc0.svg?v=18d3e32dabad7bc0">
-  <img width="100%" alt="点阵猫在星云或日出云海中追逐蝴蝶，轻点 GitHub 贡献热力图" src="https://raw.githubusercontent.com/Lynx-Jin/Lynx-Jin/refs/heads/main/assets/profile-afea5a8fe7e5e87a.svg?v=afea5a8fe7e5e87a">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Lynx-Jin/Lynx-Jin/refs/heads/main/assets/sunrise-9a6572cb4cde5bb1.svg?v=9a6572cb4cde5bb1">
+  <img width="100%" alt="点阵猫在星云或日出云海中追逐蝴蝶，轻点 GitHub 贡献热力图" src="https://raw.githubusercontent.com/Lynx-Jin/Lynx-Jin/refs/heads/main/assets/profile-30643854c6922c9c.svg?v=30643854c6922c9c">
 </picture>
